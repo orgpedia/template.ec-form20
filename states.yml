@@ -25,6 +25,7 @@ ap:
   id_prefix: APF20_
   portal: apform20
   flow: true
+  footer_over_table: of_total  # "Page 3 of 12" in the table; words printed twice at one spot (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2004: {topic: "Andhra Pradesh Assembly 2004", constituencies: 294}
@@ -81,6 +82,7 @@ br:
   id_prefix: BRF20_
   portal: brform20
   flow: true
+  rules: {snap_tolerance: 1, white_fills: ignore}   # web pages printed to PDF, white boxes over the rules (spec.md §E7.7)
   publisher: {}
   elections:
     ab-2013: {topic: "Bihar Assembly by-elections 2013"}
@@ -528,6 +530,7 @@ od:
   id_prefix: ODF20_
   portal: odform20
   flow: true
+  footer_over_table: of_total  # "Page 3 of 12" in the table; words printed twice at one spot (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2004: {topic: "Odisha Assembly 2004"}

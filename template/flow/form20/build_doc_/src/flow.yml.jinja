@@ -29,20 +29,24 @@ flow:
   # Lines that stop at the table's rules, then each page's kind (from its words), then the table blocks (a table
   # running over pages is one block) and their cells. The three table steps share the settings (a YAML anchor).
   - name: lines
-{%- if s.footer_over_table | default(false) %}
+{%- if s.footer_over_table | default(false) == 'of_total' %}
+    # ruled_lines, with "Page 3 of 12" on a line of its own, a word printed twice at one spot taken once (spec.md §E7.6)
+    task: f20_lines
+{%- set foot = ', of_total: true, overprint: true' %}
+{%- elif s.footer_over_table | default(false) %}
     # ruled_lines, with the large "Page 3" printed over the table's last rows on a line of its own (spec.md §E7.6)
     task: f20_lines
 {%- set foot = ', at_foot: 0.94' if s.footer_over_table == 'at_foot' else '' %}
 {%- else %}
     task: ruled_lines
 {%- endif %}
-    config: {settings: &rules {vertical_strategy: lines, horizontal_strategy: lines}{{ foot | default('') }}}
+    config: {settings: &rules {vertical_strategy: lines, horizontal_strategy: lines{% for k, v in (s.rules | default({})).items() %}, {{ k }}: {{ v }}{% endfor %}}{{ foot | default('') }}}
   - name: page_kind
     task: f20_page_kind
   - name: layout
     task: pdftable_finder
 {%- if s.footer_over_table | default(false) %}
-    config: {settings: *rules, furniture_patterns: ['^Page \d+$']}
+    config: {settings: *rules, furniture_patterns: ['^Page \d+{{ ' of \\d+' if s.footer_over_table == 'of_total' else '' }}$']}
 {%- else %}
     config: {settings: *rules}
 {%- endif %}

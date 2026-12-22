@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from ecform20.lines import F20LinesConfig, footer_words
+from ecform20.lines import F20LinesConfig, footer_words, printed_again
 
 
 def word(id, text, x, y, h=20, w=30):
@@ -35,3 +35,19 @@ def test_footer_near_the_tables_size():
   p.height = 3000  # not at the page's foot
   assert footer_words(p, F20LinesConfig(at_foot=0.94)) is None
   assert "at_foot" not in F20LinesConfig().model_dump() and F20LinesConfig(at_foot=0.94).model_dump()["at_foot"] == 0.94
+
+
+def test_footer_of_total():
+  c = F20LinesConfig(of_total=True)
+  run = [word("a", "Page", 10, 500, w=40), word("b", "3", 55, 500, w=10), word("c", "of", 70, 500, w=20), word("d", "12", 95, 500, w=20)]
+  assert [w.id for w in footer_words(page(3, *run), c)] == ["a", "b", "c", "d"]
+  assert footer_words(page(3, *run), F20LinesConfig()) is None
+  assert footer_words(page(3, *run[:3]), c) is None
+  assert footer_words(page(3, *run[:2], word("c", "of", 70, 540, w=20), run[3]), c) is None
+  assert not {"of_total", "overprint"} & set(F20LinesConfig().model_dump()) and c.model_dump()["of_total"] is True
+
+
+def test_printed_again():
+  p = SimpleNamespace(page=1, words=[word("a", "4", 10, 100, w=10), word("b", "4", 13, 101, w=10), word("c", "4", 22, 100, w=10),
+                                     word("d", "5", 10, 100, w=10)])
+  assert printed_again(p) == {"b"}  # not the digit beside it, nor another word at the spot

@@ -9,6 +9,10 @@ A footer is the word "Page" (`footer`) with the page's own number after it on th
 page's words by `taller`: never a name in the header or a number in a cell. Where a table of few candidates is set nearly as
 large as the footer (Kerala, Assam, Gujarat…), size does not tell them apart: with `at_foot` (0.94), the two words are the
 footer too when they end below that share of the page's height, of one size and on one line.
+
+`of_total`: the footer is "Page 3 of 12" (Odisha, Andhra Pradesh), its four words on one row, of any size and at any height;
+no cell reads so. `overprint`: a word printed twice at one spot (a bold made by printing again; the cell then reads "4", "4")
+is in a line once, the second word left out of the lines (it stays among the page's words).
 """
 
 from __future__ import annotations
@@ -27,23 +31,64 @@ class F20LinesConfig(RuledLinesConfig):
   footer: str = Field(default="Page", min_length=1)  # the footer's word, before the page's number
   taller: float = Field(default=1.25, gt=1)  # the footer's words are this many times the page's median word height
   at_foot: Optional[float] = Field(default=None, gt=0.5, lt=1)  # or they end below this share of the page's height
+  of_total: bool = False  # the footer is "Page 3 of 12"
+  overprint: bool = False  # a word printed again at the same spot is left out of the lines
 
   @model_serializer(mode="wrap")
   def _with_foot(self, handler: Any) -> dict[str, Any]:
-    """Without `at_foot` or `short_parts` unless set: a file's config, and so its stamp, is what it was before."""
+    """Without the settings above but `footer` and `taller`, or `short_parts`, unless set: a file's config, and so its stamp, is what it was before."""
     out = handler(self)
     if out.get("at_foot") is None:
       out.pop("at_foot", None)
+    for name in ("of_total", "overprint"):
+      if not out.get(name):
+        out.pop(name, None)
     if out.get("short_parts") == "drop":
       out.pop("short_parts", None)
     return out
 
 
-def footer_words(page: Page, config: F20LinesConfig) -> Optional[tuple[Word, Word]]:
-  """The page's printed footer: its word and its number, or None."""
-  words = [w for w in page.words if w.bbox]
+def printed_again(page: Page) -> set[str]:
+  """The ids of the words printed again where the same word is: its box within a quarter of its height of the first's."""
+  seen: dict[str, list[list[int]]] = {}
+  again: set[str] = set()
+  for w in page.words:
+    if not w.bbox:
+      continue
+    near = (w.bbox[3] - w.bbox[1]) / 4
+    boxes = seen.setdefault(w.text, [])
+    if any(max(abs(a - b) for a, b in zip(w.bbox, box)) <= near for box in boxes):
+      again.add(w.id)
+    else:
+      boxes.append(w.bbox)
+  return again
+
+
+def _of_total(words: list[Word], footer: str) -> Optional[tuple[Word, ...]]:
+  """The four words of "Page 3 of 12", each beside the last on one row, or None."""
+  for a in words:
+    if a.text != footer:
+      continue
+    row, height = [a], a.bbox[3] - a.bbox[1]
+    for fits in (str.isdigit, "of".__eq__, str.isdigit):
+      last = row[-1]
+      near = [w for w in words if fits(w.text) and abs(w.bbox[1] - a.bbox[1]) <= height / 4
+              and abs(w.bbox[3] - a.bbox[3]) <= height / 4 and 0 <= w.bbox[0] - last.bbox[2] <= height]
+      if not near:
+        break
+      row.append(min(near, key=lambda w: w.bbox[0]))
+    if len(row) == 4 and int(row[1].text) <= int(row[3].text):
+      return tuple(row)
+  return None
+
+
+def footer_words(page: Page, config: F20LinesConfig, without: set[str] = frozenset()) -> Optional[tuple[Word, ...]]:
+  """The page's printed footer: its word and its number (and "of 12"), or None. `without`: words not looked at."""
+  words = [w for w in page.words if w.bbox and w.id not in without]
   if not words:
     return None
+  if config.of_total:
+    return _of_total(words, config.footer)
   least = config.taller * median(w.bbox[3] - w.bbox[1] for w in words)
   tall = [w for w in words if w.bbox[3] - w.bbox[1] >= least]
   for a in tall:
@@ -69,12 +114,13 @@ def footer_words(page: Page, config: F20LinesConfig) -> Optional[tuple[Word, Wor
 @task(name="f20_lines", version=1, tool="line_builder", writes=["lines"], reads_source="fallback")
 def f20_lines(file: GovFile, config: F20LinesConfig, ctx: Context) -> GovFile:
   """`ruled_lines`, the words of a page's printed footer kept out of the table's lines, on a line of their own."""
-  footers = {p.page: f for p in file.pages if (f := footer_words(p, config))}
+  again = {p.page: printed_again(p) if config.overprint else set() for p in file.pages}
+  footers = {p.page: f for p in file.pages if (f := footer_words(p, config, again[p.page]))}
   words = {p.page: p.words for p in file.pages}
   try:
     for p in file.pages:
-      if p.page in footers:
-        aside = {w.id for w in footers[p.page]}
+      aside = {w.id for w in footers.get(p.page, ())} | again[p.page]
+      if aside:
         p.words = [w for w in p.words if w.id not in aside]
     file = ruled_lines(file, config, ctx)
   finally:
@@ -91,4 +137,6 @@ def f20_lines(file: GovFile, config: F20LinesConfig, ctx: Context) -> GovFile:
       out.append(Line(id=ctx.new_id("l"), words=[w.id for w in footers[p.page]], run=ctx.run_id))
   file.lines = out
   ctx.metric("footers", len(footers))
+  if config.overprint:
+    ctx.metric("printed_again", sum(len(a) for a in again.values()))
   return file
