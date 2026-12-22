@@ -1,0 +1,124 @@
+.DEFAULT_GOAL := help
+
+# {{ states[state].name }} ({{ state }}), made from orgpedia/template.ec-form20 (its spec.md §E6).
+# Everything works from import/pdfs.txt: make list_all writes it, the rest read it.
+#   first:   make crawl download                       (a new state: the manifests, then the publishers)
+#   a run:   make list_all pull_hf import flow ocr      (ocr: the price; ocr PAY=1 sends), then
+#            make export push_hf, git add, git commit, make clean_images
+#   check:   a fresh clone: make list_all pull_hf import, then make explain: nothing to run or pay
+
+state := {{ state }}
+include import/makefile
+
+# credentials and settings (HF_TOKEN, OCR_API_KEY…), never committed; see env.example
+ifneq (,$(wildcard .env))
+include .env
+export
+endif
+
+run := uv run --no-sync
+ecform20 := $(run) ecform20
+HF_DATASET ?= Orgpedia/ec-form20
+LFS := LFS/ec-form20
+hf_put := $(run) hf upload $(HF_DATASET) --repo-type dataset
+{%- if states[state].flow | default(false) %}
+# a task is flow/<form>/<task>/ (the forms: form20, pslists; spec.md §E5)
+tasks := form20/build_doc_
+TASK ?= form20/build_doc_
+{%- else %}
+# no flow here yet: this repository is taken as far as import/ (spec.md §E16)
+tasks :=
+{%- endif %}
+
+.PHONY: help install dev upgrade update_from_copier list_all pull_hf import flow ocr explain export push_hf \
+        clean_images report sample review issues validate check status
+
+help: import_help
+	$(info )
+	$(info The run (spec.md §E6):)
+	$(info   install       the environment (uv sync): the code at the commits uv.lock records)
+	$(info   dev           the local checkouts (../doc, ../template.ec-form20) over the pinned code; make install undoes it)
+	$(info   update_from_copier  the template's files and states.yml's settings (copier update); commit first)
+	$(info   list_all      import/pdfs.txt: every Form of the state on the dataset [KIND=digital|scan|scan+ocr|mixed SINCE=2014 ELECTION=])
+	$(info   pull_hf       what import/pdfs.txt lists, into LFS/ (range requests or whole zips), the tasks' GovDoc files and)
+	$(info                 the paid answers [PDFS_FROM=<folder> PDFS_COPY=1 PDFS_FETCH=1])
+	$(info   import        LFS/ into import/ (each source checked by SHA-1, unique by content) and export/; the profile)
+	$(info   flow          build_doc_ on the listed Forms: never pays; the scanned pages wait for make ocr [JOBS=4 STOP_BY=HH:MM])
+	$(info   ocr           the waiting strips' count and price; PAY=1 sends them to IndicOCR and waits [ELECTION= WAIT=8h])
+	$(info   explain       what make flow would run, per step)
+	$(info   export        the GovDoc files moved to export/ and linked; the status records; the issues)
+	$(info   push_hf       the sources, GovDoc files and paid answers into LFS/'s zips, then uploaded; then git commit)
+	$(info   clean_images  the strip images sent to IndicOCR and the Modal workspace, after push_hf and git commit)
+	$(info   report        the Forms' arithmetic by election (flow/form20/build_doc_/review/f20_rows.md))
+	$(info   sample        review lists for Studio; review: Studio on the Forms [DOCS=review/sample.docs])
+	$(info   check         no GovDoc file left unexported; the samples)
+	@echo # dummy command
+
+install:
+	@test -f .env || { echo "install: no .env. Make it from env.example (cp env.example .env) and fill it in"; exit 1; }
+	uv sync
+
+# also before the first tag: makes .venv when there is none, and installs the checkouts with what they need
+# orgpedia/doc beside this repository, or beside the folder that holds it (~/orgpedia/ec-form20/<state>-form20)
+DOC ?= $(firstword $(wildcard ../doc ../../doc))
+TEMPLATE ?= ../template.ec-form20
+dev:
+	test -d .venv || uv venv --python 3.12
+	uv pip install -e $(DOC)/packages/govdoc -e "$(DOC)/packages/docflow[ocr,unipdf,indic,scans]" -e $(DOC)/packages/studio \
+	  -e $(TEMPLATE)/packages/ecform20
+
+upgrade:
+	uv sync
+	$(MAKE) explain check
+
+update_from_copier:
+	@test -z "$$(git status --porcelain)" || { echo "$@: commit or stash first (copier update needs a clean repo)"; exit 1; }
+	copier update --trust --defaults
+	uv sync
+
+list_all:
+	@test -n "$(SKIP_PULL)" || $(ecform20) pull --index-only
+	@test -n "$(SKIP_PULL)" || $(ecform20) hfinfo
+	$(ecform20) list $(if $(KIND),--kind $(KIND)) $(if $(SINCE),--since $(SINCE)) $(foreach e,$(ELECTION),--election $(e)) \
+	  $(if $(DOWNLOADED),--downloaded)
+
+pull_hf:
+	$(ecform20) pull $(if $(PDFS_FROM),--from "$(PDFS_FROM)") $(if $(PDFS_COPY),--copy) $(if $(PDFS_FETCH),--fetch)
+
+import:
+	$(ecform20) import
+
+flow ocr explain export report sample review issues validate:
+{%- if states[state].flow | default(false) %}
+	$(MAKE) -C flow/$(TASK) $@
+{%- else %}
+	@echo "$@: no flow in this repository yet (only import/: spec.md §E16)"
+{%- endif %}
+
+push_hf:
+	@test -n "$(HF_TOKEN)" || { echo "push_hf: HF_TOKEN is not set (.env)"; exit 1; }
+	$(MAKE) --no-print-directory pack_crawl
+	$(ecform20) push
+	test ! -d $(LFS)/pdfs/$(state) || $(hf_put) $(LFS)/pdfs/$(state) pdfs/$(state) --commit-message "$(state): sources (pdfs)"
+	@for k in xlsx xls csv html; do test ! -d $(LFS)/$$k/$(state) || $(hf_put) $(LFS)/$$k/$(state) $$k/$(state) \
+	  --commit-message "$(state): sources ($$k)" || exit 1; done
+	$(hf_put) import/infos/$(state) infos/$(state) --commit-message "$(state): infos"
+	test ! -d $(LFS)/crawl/$(state) || $(hf_put) $(LFS)/crawl/$(state) crawl/$(state) --commit-message "$(state): crawl"
+	test ! -d $(LFS)/govdocs/$(state) || $(hf_put) $(LFS)/govdocs/$(state) govdocs/$(state) --commit-message "$(state): GovDoc files"
+	test ! -d $(LFS)/responses/$(state) || $(hf_put) $(LFS)/responses/$(state) responses/$(state) --commit-message "$(state): paid answers"
+	$(ecform20) hfinfo
+
+clean_images:
+{%- if not (states[state].flow | default(false)) %}
+	@echo "clean_images: no flow here"
+{%- else %}
+	cd flow/form20/build_doc_ && $(run) docflow batch src/flow.yml --delete \
+	  || echo "clean_images: the Modal workspace not deleted (a batch open?): docflow batch src/flow.yml --delete"
+	rm -rf flow/form20/build_doc_/batches flow/form20/build_doc_/logs/deferred.jsonl*
+{%- endif %}
+
+check:
+	@test -z "$$(find flow/*/*/output -name '*.govdoc.json.zst' -type f 2>/dev/null | head -1)" || \
+	  { echo "check: a task's output/ holds GovDoc files of its own, not to be committed: make export, then push_hf"; exit 1; }
+	@for t in $(tasks) ; do test -z "$$(ls flow/$$t/src/expected/*.yml 2>/dev/null)" && echo "check: $$t has no samples yet (src/expected/)" \
+	  || $(MAKE) -C flow/$$t expect || exit 1; done

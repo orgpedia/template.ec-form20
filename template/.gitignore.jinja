@@ -1,0 +1,46 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+
+# editors and the OS
+*~
+*.swp
+.DS_Store
+.idea/
+.vscode/
+
+# credentials and settings (env.example lists them)
+.env
+
+# the dataset's local copy (spec.md §E5): make pull_hf, import and push_hf only
+LFS/ec-form20/
+
+# the import part: the sources and what the programs make again (the infos are committed)
+import/pdfs/
+import/xlsx/
+import/xls/
+import/csv/
+import/html/
+import/pdfs.txt
+import/downloads.txt
+import/crawl/
+import/logs/
+import/src/
+*.part
+
+# export/<form>/<task>/: the tasks' GovDoc files and paid answers, packed into LFS/ by make push_hf
+export/
+
+# a task's files that are made again or passing (orgpedia/doc docflow.md §N27); its batch images (make clean_images).
+# A task is flow/<form>/<task>/.
+flow/*/*/cache/
+flow/*/*/logs/
+flow/*/*/batches/
+flow/*/*/review/tmp/
+flow/*/*/failed.txt
+flow/*/*/failed_before.txt
+flow/*/*/held.txt
+flow/*/*/src/data/

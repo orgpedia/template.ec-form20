@@ -1,0 +1,622 @@
+# template.ec-form20: a State's Form 20 Repository from One Template
+
+**Version:** 0.6 (December 20, 2026: every state's downloads taken as far as import/, §E16; 0.5 the lists of polling stations of Assembly 2024 laid out; 0.4 two domains below the state, form20 and pslists; 0.3 the infos beside the sources; 0.2 the template and its code built, §E15; 0.1 the first draft, from `mahform20` as it was built and run, December 8 to 18,
+now `mahform20_old`, and from `template.mahdept`, whose shape this template copies) · @Mukund
+
+**What it is:** the template every state's Form 20 repository is made from, with the code they share. A state's
+repository (`mah-form20` for Maharashtra, `kar-form20` for Karnataka, …) takes the Form 20s of that state's
+elections (the final result sheet: every candidate's votes at every polling station), keeps a record of each, reads
+each into a GovDoc file, and publishes the sources and the GovDoc files to one HuggingFace dataset, **`Orgpedia/ec-form20`**,
+in a folder of its own. The template is to the state repositories what `template.mahdept` is to the Maharashtra
+departments' repositories, and `Orgpedia/ec-form20` what `Orgpedia/mahGRs` is to them.
+
+**Builds on:** `orgpedia/doc` `specs/import.md` 1.2 (the import part), `specs/docflow.md` Part N 1.8 (the repository,
+§N21–§N35) and Part P (the pipeline), `specs/govdoc.md` 3.7 (the format); `template.mahdept`'s spec (§G1–§G13) for the
+folders, the make targets and the sync with the dataset. Where this spec and those differ, they win, except where §E13
+says otherwise. Sections are numbered §E1, §E2…
+
+**The first state's history** (the trials, the run, the numbers, every decision as it was taken) is in
+`mahform20_old/SPEC.md` (0.6, §F6.2a–§F6.2c, §F14); this spec says what is decided and built, and moves to the
+template what every state shares.
+
+---
+
+## E1. What it covers
+
+| Repository | What | Writes on `Orgpedia/ec-form20` |
+|---|---|---|
+| `orgpedia/template.ec-form20` | this spec; the copier template (`template/`); the shared code (`packages/ecform20/`); `states.yml`, every state's settings | nothing |
+| `orgpedia/<state>-form20` | one state: its manifests, its settings, its reviewers' edits, its review files, its status records; no code | `pdfs/<state>/`, `infos/<state>/`, `govdocs/<state>/`, `responses/<state>/`, `crawl/<state>/` |
+| `orgpedia/doc` | docflow, GovDoc, Studio: generic, nothing about Form 20 in them | nothing |
+
+* **A state is a domain** (import.md §I2a): its two- or three-letter code (`mah`, `kar`) is the domain on the
+  dataset, the first part of every key (§E4) and the repository's name.
+* **One writer a state:** only `<state>-form20` writes the state's folders on the dataset; no repository writes
+  another state's (docflow §N24). A repository reads another state's files only through the dataset.
+* **The first state:** `mah-form20`, made from this template, with `mahform20_old`'s work moved in (§E11).
+
+## E2. Where the code lives
+
+As `template.mahdept` §G1a: **a state's repository holds no code.** It holds its settings (`state.yml`,
+`import/config/`, each task's `flow.yml`), its manifests, its reviewers' edits (`conf/`), its review files, its
+samples and its status records. The code is in one of two places:
+
+| Where | What |
+|---|---|
+| `orgpedia/doc` (`govdoc`, `govdoc-flow`, `govdoc-studio`) | the runner, the batch calls and their cost (`docflow run --batches`), the GovDoc format, Studio, the generic tasks (`pdf_words`, `text_layer_kind`, `ruled_lines`, `pdftable_finder`, `pdftable_cells`, `ruled_table_check`, `import_manifest`) |
+| `packages/ecform20/` (this repository) | everything about Form 20 and the dataset: the import programs (§E6), the Form 20 tasks (`f20_page_kind`, `f20_scan_tables`, `f20_check`) and their modules (`arith`, `scangrid`, `scan`), the sync with the dataset (`hf_zip`, `check_lfs`, `push`, `pull`, `sync`, `import`), the run helpers (`jobs`, `files`, `sources`, `sample`, `report`), `volume` (IndicOCR's answers read from the Modal Volume, §E8) |
+
+* **docflow and GovDoc stay generic:** nothing about Form 20, the states or `Orgpedia/ec-form20` goes in them. The
+  doc repository is not changed for this template; where docflow's behaviour is changed for Form 20, it is from
+  `ecform20` (`volume.py`, §E8), and said in §E13.
+* **How a state gets the code:** `pyproject.toml` depends on `govdoc`, `govdoc-flow`, `govdoc-studio` and `ecform20`
+  as git dependencies pinned by tag (`doc_tag`, `template_tag` in `copier.yml`); `uv.lock`, committed, records the
+  exact commits. `make dev` installs the local checkouts (`../doc/packages/…`, `../template.ec-form20/packages/ecform20`,
+  editable) while the code is being built; `make install` puts the pinned code back. Results kept are made with
+  released code.
+* **The tasks register with docflow** through the entry point `[project.entry-points."docflow.tasks"] ecform20 =
+  "ecform20.tasks"`, so a flow names them as it names docflow's own.
+
+## E3. The dataset `Orgpedia/ec-form20`
+
+```
+Orgpedia/ec-form20/
+  README.md                                    the dataset card: the states, their repositories, the licences (below)
+  <kind>/<state>/<form>/<election>.zip         a state's sources of one form and election, <record_key>.<ext> inside;
+                                               stored (form20: the Form 20s, .pdf; pslists: the lists of polling
+                                               stations, .en.xlsx and .mr.xlsx)
+  <kind>/<state>/<form>/<state>_<form>_files.txt   <election>/<member>, a line a member
+  <kind>/<state>/<form>/<state>_<form>_index.tsv   zip, member, first and last byte, size, SHA-1 (base32), a line a member
+                                               (the kind: the files', pdfs for form20, xlsx for pslists: pdfs/mah/form20/,
+                                               xlsx/mah/pslists/)
+  infos/<state>/<form>/<election>/<kind>.jsonl the import's records, beside the sources, six kinds (import.md §I3):
+                                               urlinfos, downloadinfos, pdfinfos, hfinfos, waybackinfos, archiveinfos
+  crawl/<state>/<form>/<YYYY-MM>.zip           the listing pages as fetched (import.md §I5)
+  govdocs/<state>/<form>/<task>/<election>.zip a task's GovDoc files (<record_key>.pdf.govdoc.json.zst); stored
+  govdocs/<state>/<form>/<task>/<state>_<task>_files.txt, <state>_<task>_index.tsv
+  responses/<state>/<form>/<task>/<YYYY-MM>.zip  a task's paid answers (IndicOCR's), a zip a month they were paid
+                                               for, each member deflated (<k[:2]>/<k>.json)
+  responses/<state>/<form>/<task>/<state>_<task>_responses.txt
+```
+
+* **Two domains, the state above the form** (the person's decision, December 20): a state repository holds two kinds
+  of sources, the Form 20s (`form20`) and the lists of polling stations (`pslists`), each its own domain below the
+  state, in every top folder here and in the repository (§E5), as `cabsec2` keeps its domains (`pdfs/<domain>/`,
+  `flow/<domain>/<task>_/`, `export/<domain>/<task>/`).
+
+* **A zip an election** (the person's decision, December 19): the partition is the election (§E4), not a month.
+  Maharashtra's eight elections make eight zips of sources, from 270 MB (ge-2009) to 1.2 GB (ae-2024), and eight of
+  GovDoc files (about 30 MB each), far under HuggingFace's limits (a file under 200 GB, a folder under 10,000
+  entries, a repository under 100,000 files).
+* **Zips are made the same way every time** (import.md §I7c, docflow §N24): stored, not compressed (PDFs and zstd
+  GovDoc files are compressed already); names sorted; times fixed (1980-01-01); so an election that did not change
+  packs to the same bytes and is not uploaded again. A zip, not a tar: one member is read without the rest.
+* **One file read** by a range request on its zip, from the index, at the commit the index was read from
+  (`resolve/<commit>/…`), checked against its SHA-1 (docflow §N30; tried December 9 on mahGRs).
+* **The paid answers by the month paid, for now** (the person's decision, December 19). An answer is kept under the
+  hash of its request (the strip's image), not under a Form, so which election it belongs to is known only once the
+  scan step records, for each page, the answers that made it (the FYI of §E10); then the answers move to a zip an
+  election (`responses/<state>/<form>/<task>/<election>.zip`). Until then a month's zip only ever gains members.
+* **Not on the dataset:** the free answers (made again), docflow's batch images (deleted after a run, §E8), logs,
+  Studio's cache, and anything about a person: no voter roll or anything read from one, ever, in any state's folder.
+* **The dataset card** lists every state, its repository and its elections, and the licences: the sources are the
+  Election Commission's and the Chief Electoral Officers' publications; IndicOCR's output (in the GovDoc files of
+  scanned pages) is under the Indic Open Model License, which asks for attribution (Bodhan AI's IndicOCR) and
+  share-alike.
+
+## E4. Elections and keys
+
+**An election's code** is its kind and year (the person's decision, December 19):
+
+| Code | Election |
+|---|---|
+| `ge-<YYYY>` | a general election: the Lok Sabha |
+| `ae-<YYYY>` | a state's Assembly election |
+| `be-<YYYY>` | a by-election, when one is taken in (its constituency in the key's unit) |
+| `mc-<body>-<YYYY>` | a municipal body's general election (later: `mahform20_old/SPEC.md` §F9) |
+
+The code is the partition on the dataset and on disk (`pdfs/mah/ge-2024.zip`, `import/pdfs/mah/ge-2024/`). A state
+lists its elections in `state.yml` (§E5), each with its counting day (`counted_on`, every source's `record_date`),
+its delimitation, its number of constituencies, its publisher and every name the publisher uses for it. Maharashtra's:
+
+| Code | Election | Counted on | Was (`mahform20_old`) |
+|---|---|---|---|
+| `ge-2009` | Lok Sabha 2009 | 2009-05-16 | `ls2009`, partition `2009-05` |
+| `ae-2009` | Assembly 2009 | 2009-10-22 | `ac2009`, `2009-10` |
+| `ge-2014` | Lok Sabha 2014 | 2014-05-16 | `ls2014`, `2014-05` |
+| `ae-2014` | Assembly 2014 | 2014-10-19 | `ac2014`, `2014-10` |
+| `ge-2019` | Lok Sabha 2019 | 2019-05-23 | `ls2019`, `2019-05` |
+| `ae-2019` | Assembly 2019 | 2019-10-24 | `ac2019`, `2019-10` |
+| `ge-2024` | Lok Sabha 2024 | 2024-06-04 | `ls2024`, `2024-06` |
+| `ae-2024` | Assembly 2024 | 2024-11-23 | `ac2024`, `2024-11` |
+
+**A source's key** is `<state>.<election>.<unit>.<form>`, lower case, joined by dots (the person's decision, December
+19: the election code in the key, as in the partition; December 20: the form the last part, `form20` or `pslists`,
+so a polling-station list joins its Form 20 by constituency: `mah.ae-2024.ac210.pslist`, its files
+`mah.ae-2024.ac210.pslist.en.xlsx` and `.mr.xlsx`):
+
+| Source | `record_key` |
+|---|---|
+| Assembly 2024, 210-Kothrud | `mah.ae-2024.ac210.form20` |
+| Lok Sabha 2024, the Kothrud segment of 34-Pune (a Lok Sabha Form 20 covers one Assembly segment) | `mah.ge-2024.ac210.form20` |
+| One file for several constituencies (Assembly 2024: Omerga, Tuljapur, Osmanabad, Paranda) | `mah.ae-2024.ac240-243.form20` |
+| A second file for one constituency (a corrigendum, a cover page uploaded apart), by a person's decision | `mah.ae-2024.ac210-2.form20` |
+| An earlier version the publisher replaced, by a person's decision (`version_of` the later key, `listed: false`) | `mah.ae-2024.ac223-v1.form20` |
+
+* **The unit** is `ac<number>`, the number without padding, as the publisher numbers it; a municipal ward `w<n>`, a
+  seat `w<n><letter>`.
+* **The file** is `<record_key>.pdf`; the GovDoc file `<record_key>.pdf.govdoc.json.zst`, as docflow names it after
+  its source, here and on the dataset, so a reader goes from `pdfs/mah/ge-2024.zip` to
+  `govdocs/mah/build_doc_/ge-2024.zip` by the name alone.
+* **archive.org's item** is `in.elections.<record_key>` (only letters, digits, `.`, `-` and `_`, as archive.org
+  allows). Nothing was sent to archive.org or the dataset under `mahform20_old`'s keys, so the change costs nothing.
+* **The document's id** (GovDoc §2.1) is `MHF20_` and the file id today (`one_document`'s); from the key later
+  (`MH_F20_GE2024_210`), when `scan_split` takes it from the source.
+
+## E5. A state's repository
+
+Made by `copier copy gh:orgpedia/template.ec-form20 <state>-form20`, updated by `copier update`. The layout is every
+file-based collection's (docflow §N9–§N13, §N26–§N29; `template.mahdept` §G3): a task reads and writes only its own
+folder, linking what it needs into its `input/`, a file each; no task links `LFS/`; GovDoc files are in a task's
+`output/` until `make export` moves them to `export/<form>/<task>/` and leaves links; git holds the small things, the dataset
+the large ones.
+
+```
+<state>-form20/
+  .copier-answers.yml            copier's answers, committed
+  state.yml                      the state's settings, rendered from states.yml (§E5a), committed
+  README.md, SPEC.md             what the repository is and its status table; what this state decides for itself
+  LICENSE, makefile, pyproject.toml, uv.lock, .python-version (3.12), .gitignore, env.example
+  .env                           credentials (HF_TOKEN, OCR_API_KEY, OCR_WORKSPACE_API, INDIC_REALTIME); never committed;
+                                 never a Modal token of another workspace (§E8)
+  LFS/ec-form20/                 the dataset's local copy, at its paths (§E3), archives only; touched only by make
+                                 pull_hf, import and push_hf; everything here can be deleted and pulled again
+  import/
+    README.md, makefile          the import part's targets (§E6)
+    config/
+      settings.yml               import.md §I7d: dataset: Orgpedia/ec-form20; domains: <state>; layout: zips
+      constituencies/<map>.csv   each delimitation's constituencies, by number; shared by the forms
+      form20/manifests/<election>.csv   the list of Form 20s a person keeps (mahform20_old §F4.2)
+      form20/record_keys.yml     a person's decisions on keys (a second file, an earlier version)
+      pslists/manifests/<election>.csv   the lists of polling stations taken in (make take_pslists)
+    pdfs.txt                     the sources to work on: <state>/<form>/<election>/<record_key>, a line each (make
+                                 list_all); not committed; docflow input reads it (--from ../../../import)
+    downloads.txt                the sources still to download (make register, make download); not committed
+    <kind>/<state>/<form>/<election>/<record_key>.<ext>   (pdfs/<state>/form20/…, xlsx/<state>/pslists/…) out of
+                                 the election's zip (or linked, PDFS_FROM=),
+                                 checked against its SHA-1; unique by content (§E6); never committed
+    infos/<state>/<form>/<election>/<kind>.jsonl   the import part's records, in git while within GitHub's
+                                 limits; uploaded at each push_hf
+    crawl/<form>/, logs/         not committed
+  flow/<form>/<task>/            a task of a form; form20/build_doc_: each Form 20's GovDoc file, as printed (§E7)
+      README.md, src/flow.yml (rendered by copier), src/expected/ (samples, committed)
+      src/data/profiles/<profile>.json   the document profile, written by make import from ecform20/profiles/;
+                                 not committed
+      conf/                      a person's edits, committed
+      input/                     links into ../../../import/ (the sources), made by make input; committed
+      output/                    <record_key…>.status.json (committed) and the GovDoc file, a file of its own until
+                                 make export, then a link into ../../../export/<form>/<task>/ (committed)
+      responses                  a link to ../../../export/<form>/<task>/responses/ (the paid answers); committed
+      batches.json               the task's model batches and their cost; committed
+      batches/                   docflow's batch images (the strips sent): deleted by make clean_images; never committed
+      cache/                     free answers; not committed
+      review/                    Studio's config (studio.yml), the review lists (*.docs), the reports (f20_rows.md);
+                                 review/tmp/ not committed
+      logs/                      not committed
+  export/<form>/<task>/          the GovDoc files (moved by make export) and responses/ (the paid answers); not
+                                 committed; packed into LFS/ by make push_hf
+```
+
+* **Committed:** the settings, the manifests, the edits, each task's links and status records, `batches.json`, the
+  review files and samples, `uv.lock`. **Never:** the PDFs, the GovDoc files, the answers, `import/pdfs/`, `export/`,
+  `LFS/`, `batches/`, `cache/`, `.env`, logs. `make check` refuses while a task's `output/` holds a GovDoc file of
+  its own (not exported).
+* **The repository's own,** never touched by `copier update`: `state.yml`'s decisions, `import/config/<form>/`
+  (manifests, `record_keys.yml`), `conf/`, `src/expected/`, each task's `input/` and `output/`, `batches.json`, `SPEC.md`.
+
+### E5a. `states.yml` and `state.yml`
+
+`states.yml` (this repository) holds every state's settings; `copier` renders a state's into its `state.yml`:
+
+```yaml
+mah:
+  name: Maharashtra
+  repository: orgpedia/mah-form20
+  publisher:
+    clients: {ceoelection.maharashtra.gov.in: chrome}   # the site refuses macOS's TLS; the installed Chrome works
+  delimitations: [mh_2008]
+  elections:
+    ge-2024: {house: lok_sabha, counted_on: 2024-06-04, delimitation: mh_2008, constituencies: 288, publisher: ceo,
+              names: [LokSabha2024, ls2024, "2024-06"]}
+    ae-2024: {house: assembly, counted_on: 2024-11-23, delimitation: mh_2008, constituencies: 288, publisher: district,
+              names: [Assembly2024, ac2024, "2024-11"]}
+    # … ge-2009 to ae-2019
+  languages: [mar, eng]          # the Forms' scripts, for the text step
+  profile: mahform20-1           # the document profile (src/data/profiles/)
+```
+
+## E6. The make targets
+
+From `template.mahdept` §G4, the names kept so a person types the same in every collection. Everything is driven by
+`import/pdfs.txt`.
+
+| Target | What it does |
+|---|---|
+| `make install` | refuses without `.env`; `uv sync` (the code `uv.lock` pins) |
+| `make dev` | the local checkouts of the code over the pinned code; `make install` undoes it |
+| `make crawl` | the manifests read, what is new registered (urlinfos), the listing pages kept |
+| `make download` | the missing sources from the publishers, each checked (it opens, it has a page) before it is kept |
+| `make list_all` `KIND=` `SINCE=` `ELECTION=` | the state's index from the dataset, its hfinfos from the index, then `import/pdfs.txt` (`ecform20 list`): every Form on the dataset of `SINCE` (2014) and after; `KIND=digital\|scan\|scan+ocr\|mixed` by the pdfinfos; `DOWNLOADED=1` the sources downloaded here instead |
+| `make pull_hf` | (`PDFS_FROM=<folder>`: the listed PDFs a folder has, linked first when their SHA-1 agrees) from the dataset into `LFS/`, only what `pdfs.txt` needs: the state's infos, files lists and indexes; each listed PDF by range requests when they are under half of its zip's bytes, else the whole zip; the tasks' GovDoc files of those elections; every paid answer of the state |
+| `make import` | from `LFS/` into `import/` (the listed PDFs, checked against the index's SHA-1; unique by content: a second name of bytes already listed commented out of `pdfs.txt` and named in `import/src/duplicates.txt`) and into `export/<task>/` (the tasks' earlier GovDoc files and paid answers, a file already there kept); each task's profile |
+| `make flow` `JOBS=` `STOP_BY=` | each task's `docflow run`, in `JOBS` runs side by side (`ecform20.jobs`, one process each), stopped at `STOP_BY`; paid requests only listed (`DOCFLOW_DEFER`), the Forms wait |
+| `make ocr` `ELECTION=` `PAY=1` `WAIT=` | the waiting Forms' strips sent to IndicOCR by batch (`docflow run --batches`); without `PAY=1` the count and price, nothing sent; waits up to `WAIT` (default 8h, through every round, §E7.4) |
+| `make export` | each task's `docflow export`: its GovDoc files moved to `export/<task>/` and linked; the status records; the issues |
+| `make push_hf` | refuses while an `output/` holds a GovDoc file of its own, and for a trial; `ecform20 push`: `import/pdfs/` and `export/` into `LFS/` (the sources and the GovDoc files a zip an election, made again when one of its files changed; each paid answer once, into its month's zip), the files lists and indexes from the zips; then uploaded a folder a commit (sources, infos, crawl, GovDoc files, answers), each index with its zips; then the hfinfos from the index. Must succeed before `git commit` |
+| `make publish` | `push_hf`, then archive.org, then the Wayback Machine (mahform20_old §F4.5) |
+| `make clean_images` | after a commit: `flow/*/batches/` (the strip images sent to IndicOCR) and the task's workspace on the OCR workspace API (`docflow batch --delete`); refused while a batch is open or a Form waits |
+| `make validate`, `issues`, `report` | `docflow validate`; every issue a row; the arithmetic by election (`review/f20_rows.md`) |
+| `make sample`, `review` | review lists for Studio; Studio on a task's files |
+| `make check` | no GovDoc file left unexported; the samples (`docflow expect`), when there are any |
+| `make check_import`, `status` | the import part's check of its infos (report in `import/logs/`); the README's status table |
+| `make explain` | `docflow explain`: what `make flow` would run, per step |
+
+* **The runs:** the first, `make crawl download list_all import flow`, then `make ocr` (the price), `make ocr PAY=1`,
+  `make export push_hf`, `git commit`, `make clean_images`. **A fresh clone:** `make list_all pull_hf import`, then
+  `docflow explain`: nothing to run, nothing to pay.
+* **Rules,** as `template.mahdept`'s: push only what was pulled; an election is pushed only when it was pulled whole;
+  a trial never pushes (`state.yml`'s `kind: trial`).
+* `mahform20_old` named `list_all` `make sources` (`KIND=`, `SINCE=`, `SAMPLES=`), kept there by the person's
+  decision; a new repository takes the template's names.
+
+## E7. The pipeline: `build_doc_`, as built in `mahform20_old` and run on every Form of 2014 to 2024
+
+### E7.1 The flow
+
+| Step | Task | Tool kind | Does |
+|---|---|---|---|
+| `import` | `import_manifest` | import | the PDFs linked in `input/pdfs/`; `source.record` from the urlinfos |
+| `text` | `pdf_words` (`ocr: none`, `languages` the state's) | extractor | the text layer (unipdf); a page with none left without words (`core:text_left`) |
+| `layer_kind` | `text_layer_kind` | classifier | `text_layer: good / bad` on each page |
+| `lines` | `ruled_lines` (`vertical_strategy`, `horizontal_strategy: lines`) | line builder | lines that stop at the table's rules |
+| `page_kind` | `f20_page_kind` | classifier | `votes`, `summary`, `cover`, `repeat`, `blank`, `unread` on each page, from its words (the arithmetic's first version) |
+| `layout` | `pdftable_finder` | block builder | the table blocks; a table over pages one block |
+| `tables` | `pdftable_cells` (`header_rows: auto`, `data_rows: true`) | table builder | the cells |
+| `table_check` | `ruled_table_check` (`serials: true`) | checker | docflow's checks |
+| `scan_split` | `f20_scan_tables` | splitter | the scanned pages read in strips by IndicOCR (§E7.3), then the file's one document (`doc_type`, `id_prefix`) |
+| `check` | `f20_check` (version 3) | checker | the arithmetic (§E7.5) |
+
+* **Born-digital pages** go `text` to `table_check`, free. **Scanned pages** (`text_layer: bad`, no words) are read by
+  `scan_split`, paid.
+* **`scan_split` is a splitter** because of docflow's rules (GovDoc §8.1, docflow §P4): an extractor may not come after
+  a line builder, and before a builder docflow sets its whole layer aside (a table builder's: every block's cells, a
+  partly scanned Form's text pages' too); before a splitter, only the documents. So it takes `one_document`'s place,
+  writes `pages`, `lines`, `blocks`, `tables`, `documents` and `issues`, reads only the pages tagged `bad` that have
+  no words, and on a run again takes off its own earlier words, lines, blocks and issues first (docflow leaves a
+  step's lines and words in place when it runs again).
+* **`check` is last:** a checker applies where the step before it applies, and `scan_split` applies to every file.
+
+### E7.2 Why strips (the trials of December 12, `mahform20_old/flow/build_doc_/logs/lines/`, `logs/strips/`)
+
+* **A whole page** sent to IndicOCR was cut off at its answer's length (half a table's rows lost), and five of seven
+  pages went sideways; docflow's `page_ocr` put IndicOCR's words on Tesseract's boxes at 33 s a page. A page cut into
+  strips of rows, the page's whole width: 144 strips of 52 pages, 2 cut off; 1,764 of 1,847 station rows added up.
+* **IndicOCR's columns, not the column rules:** on bent pages the rules matched IndicOCR's columns in 3 to 9 strips of
+  26 to 29, and a strip cut at the table the rules gave lost the serial columns.
+* **No Tesseract** for the first reading, for boxes or for the way up.
+
+### E7.3 `f20_scan_tables` (`ecform20/scan.py`, `scangrid.py`; version 6)
+
+1. **The page rendered at 200 dpi,** grey.
+2. **Which way up** (`scangrid.orient`), from the table's rules alone: data cells are wider than tall whichever way the
+   page was scanned (upright or on its side), and the header's tall rows are above the data rows (right way up or
+   upside down; `header above`, `header below`, `header unclear`). Right first on 114 of 120 pages the serials
+   confirmed.
+3. **The tilt** from the rules longer than a third of the page, taken out when over 0.15°.
+4. **The rows:** the horizontal rules followed across the table in 8 stripes and linked (a bent photograph's rows are
+   found); the table's box from where the rules run (its height the reach of the long column rules); the data rows the
+   longest run of gaps the usual height (0.7 to 1.45 of it), carried up and down over gaps up to 2.5 rows high (a rule
+   too faint to follow; the totals under the stations).
+5. **Strips** of at most 15 rows (a gap holding two rows counts as two), the page's whole width, their top and bottom at
+   their rules' highest and lowest points, 4 pixels to spare. Not sent: a last strip of one gap two rows or more high,
+   or with no figures between its rules (the table's foot to the scan's edge, which IndicOCR refuses). A strip under
+   160 pixels high is sent with white under it (IndicOCR's recognizer refuses thinner, HTTP 400).
+6. **Each strip to IndicOCR** (`indic`, `table_format: html`, `max_tokens: 6144`, at 200 dpi), through docflow's
+   deferral: every strip's request is made before the step waits, so a batch takes the page whole. A strip cut off is
+   asked again in two halves, both in the same round.
+7. **The answer's rows:** the HTML's table rows (a cell spanning columns followed by empty cells, so columns stay in
+   place); a row read at the foot of one strip and the head of the next (the same serials, or the same last four cells,
+   one of them 10 or more) kept once, the fuller; a row more than twice the page's usual width, or with 8 same cells
+   not 0, a loop (`f20:scan_loop`), cut back; in a row a cell short, a cell holding two numbers (`3211 321`,
+   `329.329`) split.
+8. **Read turned round** when the page's quality (the share of its rows that add up, or of its serials that go up by
+   one, the better) is under `flip_below` (0.3), or under `flip_unclear` (0.9) where the header did not say which
+   way up; the better reading kept.
+9. **The header, once a Form** (`header: true`): the first page read, above its data rows, the page's whole width,
+   one more strip: the title and constituency as paragraph blocks, the table's header (the candidates) as a table
+   block of header cells, before the page's data block.
+10. **Into the file:** a word a token, its box the cell's (the rules where IndicOCR's rows and cells match them one for
+    one, else spread evenly over the strip or the table: `approximate`), taken back through the tilt and the turn onto
+    the page as printed, clipped to the page; a line a cell; a table block a page, in page order; the page's `run` this
+    run's. Then the file's one document, every block in flow.
+11. **Issues:** `f20:scan_no_rows` (no table of rules: blank, a signature page), `f20:scan_loop`, `f20:scan_cut` (a
+    strip cut off even in halves), `f20:scan_skipped` (a page with a scanner's text: not read here).
+
+### E7.4 Batches and rounds
+
+* **Paid only when asked:** `make flow` lists every strip (`DOCFLOW_DEFER`) and the Form waits; `make ocr PAY=1`
+  sends them (`docflow run --batches --pay indic`). IndicOCR costs about $0.0004 a strip and a GPU start ($0.05) a
+  batch.
+* **Rounds:** a round's requests depend on the answers before it (a strip cut off: its halves; a page read badly: the
+  other way up; the header: once the first page is settled), so a Form can take 4 to 5 rounds. `docflow run --batches`
+  goes round by itself while `--batch-wait` lasts (counted from the command's start), so `make ocr` waits 8 hours by
+  default, one unattended command.
+* **Never paid twice:** an answer is kept under its request (the strip's image), in `responses/`, so a run again, a
+  later version of the step or a pull on a fresh clone sends nothing already sent. A change to how the strips are cut
+  (`scangrid.py`) makes new images: frozen once a state's run starts. **On one machine:** another machine's libraries
+  (pdfium, OpenCV, zlib) give other PNG bytes for the same pixels, so the OCR of a state runs on one machine.
+* **Maharashtra's run** (December 12 to 14): $8.43 in 23 batches through the flow, about $0.19 in trials outside it;
+  13,871 strips in the first round, then 1,559, 420, 377, 84, 74 and 15 in small batches.
+
+### E7.5 `f20_check` and the arithmetic (`ecform20/tasks.py`, `arith.py`)
+
+A row with at least 4 numbers is a **station row** when its first or second cell is a number (or a station's number
+with a letter, `76(A)`) and no word says it is a total, else a **total row**; it **adds up** when a run of its numbers,
+from one of its first six cells, sums to the number after it. The rules' versions:
+
+| Version | Adds |
+|---|---|
+| 1 | the table bake-off's rules (`mahform20_old/poc/compare_tables/`); `f20_page_kind` keeps them |
+| 2 | a row whose first cells say it sums others ("Progressive upto round 2", "Grand total", "Cumulative") is a total; a run from any of the first six cells; a station with no votes, or votes for one candidate, adds up |
+| 3 | an empty cell after a row's first number is 0 (Forms that print a zero blank) |
+| 4 | proposed (§E10): the run may sum to any of the next three numbers (Forms that print total votes before the valid votes) |
+
+`f20_check` (version 3) reads every table block's body rows in order as one table (header cells and repeated headers
+left out) and raises:
+
+| Code | Severity | When |
+|---|---|---|
+| `f20:row_sum` | error | a station row that does not add up |
+| `f20:column_sum` | error | a run of total rows where, in a column (lined up from the right), no row has the sum of the stations since the last totals, of the stations on its page, or of all the Form's stations, alone or with the totals rows above it in the run |
+| `f20:no_vote_table` | error | no table block with a station row |
+| `f20:pages_out_of_order` | info | 2 pages or more out of the longest rising run of the pages' middle serials (pages of 5 stations or more; not when the first column is not the serial): a scan made back to front |
+| `f20:rows_checked` | info | always, one a file: the counts, for `make report` |
+
+**What it found in Maharashtra** (December 14, every Form of 2014 to 2024): 18,179 of 477,726 station rows (3.8%) do
+not add up; born-digital 1.6%, scanned 7.1% (Lok Sabha 2024's scans 11.3%, most of them phone photographs). 30 Forms
+have pages out of order.
+
+## E8. Large files and Modal
+
+* **The release, in this order:** `make export` (GovDoc files to `export/`, links left), `make push_hf` (into `LFS/`
+  and up), `git commit`. git never names a file the dataset lacks.
+* **IndicOCR's images and answers go through the Modal Volume:** docflow's batch code puts the images into the
+  `ocr-workspaces` Volume in blocks of 500, one commit each; `ecform20/volume.py`, loaded with the tasks, has docflow
+  read a batch's `output.jsonl` and `errors.jsonl` from the Volume (`/<workspace>/batches/<batch id>/`) instead of
+  through the OCR workspace API, the API's way the fallback (`ECFORM20_VOLUME_READ=0` turns it off).
+* **The Modal login** is the machine's `~/.modal.toml` profile of the workspace the OCR workspace API runs in
+  (`orgpedia-foundation`). A `.env` must not carry another workspace's `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET`: in
+  `mahform20_old` it did, and the upload went to that workspace's Volume while the API read its own
+  (`missing_files`).
+* **After a run is committed,** `make clean_images` deletes the batch images (Maharashtra's: 5.9 GB) and the Modal
+  workspace; every answer is in `responses/`.
+
+## E9. Duplicates and odd files
+
+* **Every file in `import/` is unique by content:** `make import` leaves out a second name of bytes already listed and
+  names it in its report (Maharashtra: 10 duplicate PDFs).
+* **A file that is not one Form** (several constituencies in one file; a second file for one constituency; an earlier
+  version) is keyed by a person's decision in `record_keys.yml` (§E4).
+
+## E10. Open
+
+1. **The scan step's details into the file** (the FYI of `mahform20_old/SPEC.md` §F6.2a): each scanned page's turn
+   and tilt into `page.orientation` and `page.skew` (`writes` gains them), so Studio and every reader turn the page as
+   the step did; the rest (why, the grid, quality, the strips, the answers' keys, the header's answer) into the run's
+   `params` or an info issue a page, once it is found where `ctx.note` goes (it is in none of the file, the status
+   record or the run log). Then the answers can be zipped by election (§E3).
+2. **The totals rows under the last station** are not read on some scans (the strips stop at the last ruled data row:
+   Assembly 2014, 101, page 2): taken in by the scan step's next version.
+3. **The check's fourth version and `f20:no_row_totals`:** the run may sum to any of the next three numbers (Lok Sabha
+   2014, 166 and 159: 245 and 233 failing rows to 0; all of Maharashtra 3.7% to 2.8%); a Form whose rows have no total
+   (Lok Sabha 2014, 78: a `Tot` row a page and a `Com`, cumulative; Lok Sabha 2024, 262: the column cut off in the
+   scan) reported once when 80% or more of its rows fail even so, and checked through its totals rows instead. On such
+   a Form some rows add up by chance: the row check alone can be fooled.
+4. **ECI's totals:** each candidate's EVM votes in each Assembly segment (ECI's "Details of Assembly Segment of PC";
+   for Assembly elections, the results by constituency) check every column of a Form exactly, find rows missing or
+   read twice, and fix a single misread cell for certain (its row and its column off by the same number); how they
+   come in (as sources read into GovDoc files, or otherwise) is to be decided.
+5. **Reading again** the rows still failing, cheapest first: Tesseract inside the scan step (a cell at a time between
+   its row's rules, the rules taken out; cut from the file's boxes it fixed 1 row of 1,200, the boxes being too rough),
+   IndicOCR again on the row, a stronger model; a second reading taken only when the row then adds up and it differs
+   from IndicOCR's in one or two cells.
+6. **Every reading kept:** in the call cache always; in the file, one shown reading with IndicOCR's text in the changed
+   words' `original_text` and an info issue a row reread with every tier's reading (C), whole-table candidates a page
+   where a tier disagrees on a page's rows or columns (A, GovDoc §8.8); annotations a row (B) not chosen. The person
+   to decide.
+7. **Fewer rounds for the next states:** a strip's rows sized by the text it will hold (a page of 45 columns gets fewer
+   rows a strip than one of 15), so answers are seldom cut off; the way up settled before sending (Tesseract reading
+   which way a few serial cells' digits run); the header in the first round.
+8. **Pages with a scanner's text** (`f20:scan_skipped`): not read; how many, from the issues.
+9. **The steps of the plan not built** (`mahform20_old/SPEC.md` §F6.2: roles, names, constituency links, metadata; the
+   repairs task, the JSON results, the tables), in this template when a second state needs them.
+
+## E11. Moving `mahform20_old` into `mah-form20`
+
+1. **The template:** this spec; `copier.yml`, `states.yml` (Maharashtra's from `mahform20_old`'s `elections.yml` and
+   `settings.yml`, with the codes of §E4); `template/`; `packages/ecform20/` with `mahform20_old`'s
+   `src/mahform20/` (the tasks, `arith`, `scangrid`, `scan`, `volume`, `jobs`, `files`, `sources`, `sample`,
+   `report`) and `import/src/mahform20_import/`, made for any state (the state, its elections, its keys from
+   `state.yml`); the sync code (`hf_zip`, `check_lfs`, `push`, `pull`, `sync`, `import`) after `mahdept`'s `sync.py`
+   and `pull.py`, for elections in place of months; the tests (`mahform20_old`'s 26 and the import part's), passing.
+2. **`mah-form20`** made by copier; Maharashtra's own files copied in: the manifests, `constituencies/`,
+   `record_keys.yml`, the profile, `conf/`, the review lists, the samples, a `SPEC.md` of what Maharashtra decides
+   (`mahform20_old/SPEC.md` §F2, §F4.5–§F4.7, §F5, the notes on its Forms).
+3. **The data, by a script run once** (`ecform20 migrate --from ../mahform20_old`; `mahform20_old` left as it is): each PDF to `import/pdfs/mah/<election>/` under
+   its new key (`2024-06/mah.ls2024.ac216.form20.pdf` → `mah/ge-2024/mah.ge-2024.ac216.form20.pdf`); the infos
+   rewritten with the new keys, elections and paths; the GovDoc files and status records renamed to the new keys;
+   `export/build_doc_/responses/` (17,916 answers) and `batches.json` copied as they are (the same keys: nothing paid
+   again). Not moved: `batches/`, `cache/`, the Modal workspace (deleted once the move is checked).
+4. **No step run that need not be:** file ids are content hashes and do not change, but the source's name and path in
+   each GovDoc file do. On a copy first, `docflow explain`: if it says the steps after `import` run again, either they
+   run (free: every answer from the cache, on the Mac that made them; about 3 hours) or the stamps are carried over as
+   `template.mahdept`'s `make restamp` does; decided from what `explain` says. Then `make report`: 3.8% of station rows
+   not adding up, as before.
+5. **The first push:** the dataset `Orgpedia/ec-form20` made by the person (with a write token in `.env`), its card;
+   `make export push_hf`, `git commit`; then a fresh clone, `make list_all pull_hf import`, `docflow explain`: nothing
+   to run, nothing to pay. `Orgpedia/mahform20`, never written, set aside by the person.
+
+## E12. Steps
+
+1. This spec (December 19). 2. The template's skeleton and the shared code, its tests passing (§E11 1; done
+December 19, §E15). 3. `mah-form20`
+made and the data moved, on a copy first (§E11 2–4). 4. The first push and the fresh clone (§E11 5). 5. The open items
+of §E10, in the order the person chooses. 6. A second state from the template.
+
+## E13. Where this differs from import.md, docflow and `template.mahdept`
+
+| There | Here |
+|---|---|
+| a partition is a month (`<YYYY-MM>`, import.md §I2) | an election (`ge-2024`): every Form of an election in one zip (§E3, §E4) |
+| the infos a file a kind and year (`infos/<kind>/<YYYY>.jsonl`, import.md §I3) | a file a kind and election, beside the sources (`infos/<state>/<form>/<election>/<kind>.jsonl`; the person's decision, December 20) |
+| a domain is the publisher's group (import.md §I2a) | a state; one repository a state, all writing one dataset (§E1) |
+| docflow's `page_ocr` reads a scanned page whole, its words on Tesseract's boxes (docflow §T5) | `f20_scan_tables` reads a page in strips of rows, no Tesseract, its words' boxes the cells' (§E7.3) |
+| one step a kind's work (GovDoc §8.1) | `f20_scan_tables`, a splitter, writes a scanned page's words, lines, table blocks and the file's document (§E7.1) |
+| docflow reads a batch's answers through the OCR workspace API | `volume.py` swaps docflow's private `batch._lines` for a reader from the Modal Volume, the API's the fallback; the doc repository is not changed (§E8) |
+| `template.mahdept`'s paid answers by month, its GovDoc files by month | the answers by month for now (by election later, §E10 1), the GovDoc files by election |
+
+## E14. Decisions
+
+#### 0.6 (December 20): every state's downloads taken as far as import/ (§E16)
+The person's decisions: the template moves to `~/orgpedia/ec-form20/template.ec-form20`, every state's repository
+beside it (`ec-form20/<code>-form20`), each taken only as far as `import/` (no flow but Maharashtra's); by-elections
+`ab-YYYY` (Assembly) and `gb-YYYY` (Lok Sabha); the lists of polling stations by their own list (`rev-<date>`,
+`ae-2026`, `ge-2024`); a unit `pc<n>` when only the parliamentary constituency is known, else a serial `p1, p2…`
+for a person to rename in `record_keys.yml`; the files cloned on the Mac (APFS, no disk used); a source's top folder
+its file's kind (`pdfs`, `xls`, `xlsx`, `csv`, `html`).
+
+#### 0.5 (December 20): the lists of polling stations of Assembly 2024 laid out
+The person's decision: the domain is `pslists` (a key's last part stays `pslist`, one list a key:
+`mah.ae-2024.ac210.pslist.en.xlsx`); the lists are Assembly 2024's. The 287 English lists `download_ps` saved
+(December 20) laid out by `ecform20 take_pslists` (`make take_pslists FROM=… ELECTION=ae-2024`):
+`import/xlsx/mah/pslists/ae-2024/` (the person's decision: a domain's sources under their files' kind, `xlsx/`, not
+`pdfs/`; on the dataset `xlsx/mah/pslists/ae-2024.zip`), their urlinfos and downloadinfos (each list's station count in it), and
+`import/config/pslists/manifests/ae-2024.csv` (the portal's district and constituency codes; a list's `source_url`
+the page with them after `#`, the page having no address a list). 213-Hadapsar: the portal gave no list ("A data
+source instance has not been supplied for the data source 'PSDataSet'"), registered with its downloadinfo
+`failed`. No Marathi lists yet.
+
+#### 0.4 (December 20): two domains below the state, form20 and pslists
+The person's decision: a state repository holds two domains, the Form 20s and the lists of polling stations, the
+state above the form in every top folder (`import/pdfs/<state>/<form>/<election>/`, `import/infos/<state>/<form>/…`,
+`flow/<form>/<task>/`, `export/<form>/<task>/`, and on the dataset `pdfs/<state>/<form>/<election>.zip`,
+`govdocs/<state>/<form>/<task>/…`), as `cabsec2` keeps its domains; one dataset, `Orgpedia/ec-form20`; the
+lists' sources in `pdfs/` beside the Forms'; a form's own config in `import/config/<form>/`; keys
+`<state>.<election>.<unit>.<form>`. The lists kept as Excel, English and Marathi. `ecform20 relayout` moves a
+repository made before (mah-form20) once; nothing runs again.
+
+#### 0.3 (December 20): the infos beside the sources
+The person's decision: the infos laid out as the sources are, `import/infos/<state>/<election>/<kind>.jsonl` (and on
+the dataset `infos/<state>/<election>/<kind>.jsonl`), not a file a kind and year: two elections of one year (Lok
+Sabha and Assembly 2009) are two files. No step of the flow reads the infos, so nothing runs again.
+
+#### 0.2 (December 19): the template and its code built (§E15)
+The template, `states.yml` and the `ecform20` package as §E15 says; the spec made to match: the GovDoc files named
+`<key>.pdf.govdoc.json.zst` (docflow's names, unchanged); `import/downloads.txt` for the sources still to download, so
+`import/pdfs.txt` is only the list to work on; the profile written by `make import` from the package; `make check`
+for the samples and `make check_import` for the import part's infos.
+
+#### 0.1 (December 19): the first draft
+The person's decisions of December 18 and 19. **One dataset for every state's Form 20s,** `Orgpedia/ec-form20`, a
+repository a state (`mah-form20`, `kar-form20`, …), made from one template, `template.ec-form20`, as the Maharashtra
+departments are from `template.mahdept`; `mahform20` renamed `mahform20_old`, its work moved into `mah-form20`. **The
+large files out of git:** sources, GovDoc files and paid answers on the dataset, `LFS/ec-form20/` their local copy,
+git the small things. **A zip an election** for the sources and the GovDoc files, with a files list and an index
+(range requests); **the paid answers by the month paid for now, by election later.** **Elections** `ge-YYYY` (Lok
+Sabha) and `ae-YYYY` (Assembly); **keys** `<state>.<election>.<unit>.form20` (`mah.ge-2024.ac210.form20`), changed
+now, while nothing is on the dataset or archive.org. **The pipeline** as built in `mahform20_old` (§E7), its code in
+the template's package.
+
+## E15. As built (December 19)
+
+**The template** (`copier.yml`, `states.yml`, `template/`): copier asks only the state's code and renders its entry
+of `states.yml` into `state.yml` (code, name, kind, dataset, profile, doc_type, id_prefix, languages, elections),
+`import/config/settings.yml` (once: the publisher's clients and user agent, the tries, the pauses, archive.org and
+the Wayback Machine as in `mahform20_old`), `flow/form20/build_doc_/src/flow.yml` (`mahform20_old`'s, with the state's
+profile, portal, languages, doc_type and id_prefix), the makefiles (§E6), `pyproject.toml` (the code pinned by
+tag: `doc_tag`, `template_tag`), `.gitignore`, `env.example`, the READMEs and a `SPEC.md` of the state's own.
+Maharashtra's entry keeps `mahform20_old`'s profile (`mahform20-1`), doc_type (`mh_form20`), id prefix (`MHF20_`)
+and portal (`mahform20`), so its steps' settings do not change in the move.
+
+**The package** `packages/ecform20/`, command `ecform20`:
+
+| Module | What |
+|---|---|
+| `state.py` | the repository's top (`state.yml`), its elections, keys (`<state>.<election>.<unit>.form20`), paths; the old codes and keys turned into the new (`ls2024` → `ge-2024`, for §E11) |
+| `imp/` | `mahform20_old`'s import part: elections and keys from `state.yml`, paths by state and election, `import/downloads.txt`, the hfinfos from the state's index, archive.org's fields named by the state, a file taken out of its election's zip when not here |
+| `tasks.py`, `arith.py`, `scangrid.py`, `scan.py`, `volume.py` | the Form 20 tasks as run in `mahform20_old`, unchanged but for their module's name (`f20_scan_tables` version 6, `f20_check` version 3; `ECFORM20_VOLUME_READ=0`, or the old name, turns the Volume read off) |
+| `dataset.py`, `push.py`, `pull.py`, `importer.py`, `listing.py` | the zips an election (stored, names sorted, times fixed), the files lists and indexes (docflow's `write_index`), the answers a month; `push`, `pull` (range requests or whole zips, `PDFS_FROM`), `import` (unique by content), `list` |
+| `jobs.py`, `files.py`, `report.py`, `sample.py`, `profiles/` | the run helpers, the root found from `state.yml`; the document profile |
+
+**Checked:** 45 tests (the arithmetic, the strips, the import part's rules, the keys and elections, the zips' bytes,
+push, pull with the dataset faked, import with a duplicate). A Maharashtra repository rendered by copier, two
+born-digital Forms of Assembly 2019 run through `make flow` (the same pages, words, blocks, document ids and issues
+as `mahform20_old`'s files), exported and packed (`ecform20 push`: one election zip each for the sources and the
+GovDoc files, the index's byte ranges right); a git clone of it with only `LFS/` given, `ecform20 import`, `docflow
+input` and `docflow explain`: 2 files, nothing to run. Nothing was uploaded, nothing paid.
+
+**The move, tried on a copy** (December 19; `ecform20 migrate --from ../mahform20_old`, §E11 3): 2,141 sources,
+12 infos files (2,297 sources' urlinfos), 8 manifests renamed by election, record_keys.yml, 1,683 Forms (status
+record and GovDoc file renamed, no old key left in either), the review lists and batches.json, 17,916 paid answers
+(packed: one zip, `2026-12.zip`, 17.8 MB), import/pdfs.txt (the old flow's 1,708 Forms). On a sample of 30 Forms
+of the six elections of 2014 to 2024, half of them scans: `docflow explain` gave every step but `check` "stamp
+matches", and `check` to run only for its version (2 to 3, waiting in mahform20_old too); run, nothing paid
+(no request listed), then nothing to run; the 30 GovDoc files valid. The whole `docflow input` (hashing 5.3 GB of
+PDFs) runs on the Mac, not in the trial.
+
+**Not built yet:** the move on `mah-form20` itself (§E11 3, the commands in §E11); the first push (§E11 5, needs the dataset and a
+write token); `make update_from_copier` tried on a real update; a tag (`v0.1.0`) for `template_tag`, and doc's
+`perf-saves` released under a tag for `doc_tag` (until then a state runs with `make dev`).
+
+## E16. Every state, as far as import/ (December 20)
+
+**Where:** the template `~/orgpedia/ec-form20/template.ec-form20`; a repository a state beside it,
+`ec-form20/<code>-form20` (35: the states and union territories of the downloads; Maharashtra's is `mah-form20`, a
+link to `~/orgpedia/mah-form20`). `states.yml` has every state's entry (written by `scripts/states_from_downloads.py`
+from the downloads; Maharashtra's by hand): its name, its elections as the downloads have them, `flow: false`. copier
+makes a repository with `flow: false` without `flow/` (`_exclude`), its makefile's flow targets saying so.
+
+**The downloads:** `~/orgpedia/data_ec_form20/<code>form20/data/`, made by one downloader for every state:
+`manifest.csv` and `form20/<election>/<year>/` (the Form 20s), `polling_stations/<list>/<when>/` (each published
+list: `AC001_<name>.csv` a constituency, `pdf/` the published PDFs, `source.txt` its title, page and the day read,
+`manifest.csv` the PDFs' URLs; the combined `polling_stations.csv` made from the others). Taken in by
+`ecform20 take_downloads --from <data> [--files clone|copy|link|none] [--hash]` (`make take_downloads FROM=…`), a
+run again changing nothing but what changed:
+
+| Downloads | import/ |
+|---|---|
+| `form20/assembly/2021/AC001_X.pdf` (manifest row: `ac_no` 1) | `pdfs/tn/form20/ae-2021/tn.ae-2021.ac1.form20.pdf` |
+| `form20/assembly_bye/2019/…` (only `pc_no` 4) | `pdfs/tn/form20/ab-2019/tn.ab-2019.pc4.form20.pdf` |
+| a row with neither | `…/<part>/<state>.<part>.p<n>.form20.<ext>`, in `config/form20/record_keys.yml` (`by_url`) with the site's words |
+| a second file of one unit | `…<unit>-2…`, in `record_keys.yml` too |
+| `form20/assembly/2014/AC002.xls` (`jk`: xls; `jh` 2014: Excel saved as HTML) | `xls/jk/form20/ae-2014/…`, `html/jh/form20/ge-2014/…` (the kind from the file's first bytes) |
+| `polling_stations/revision/2024-10-29/AC001_X.csv`, `pdf/AC001_X.pdf` | `csv/tn/pslists/rev-2024-10-29/tn.rev-2024-10-29.ac1.pslist.csv`, `pdfs/tn/pslists/…/….pdf`: one key, two files |
+| `polling_stations/revision/2027_draft/`, `/current/`, `assembly/2026/`, `counts/2009-2027/` | `rev-2027-draft`, `rev-current`, `ae-2026`, `counts-2009-2027` |
+| a list's file not named by constituency (`D01_District.pdf`) | `….p<n>.pslist.pdf`, in `config/pslists/record_keys.yml` (`named`) |
+
+* **infos:** `import/infos/<state>/<form>/<part>/urlinfos.jsonl, downloadinfos.jsonl`: the manifest's fields (the
+  URL, its page, the constituency, the site's words), `record_date` the election's counting day when set in
+  `states.yml`, else the first day of its year, a list's date, or the day it was read; downloadinfos `success` with
+  the file's time, size, kind, the folder it came from (and its SHA-1 with `--hash`), or `failed` with the site's
+  error for a file listed but not given. A list's key has `files`: each of its files, a CSV `made_from: pdf` (the
+  downloader read it from the list's PDF) or `page` (the site's table as served, there being no file).
+* **config:** `import/config/<form>/manifests/<part>.csv`: the downloader's rows, each with its key.
+* **Left out:** what is not a Form 20 (Gujarat's turnout and statistical reports), the lists' combined CSVs,
+  unfinished downloads (`.part`); counted in the run's report. A key of an earlier run that no download gives now (one
+  renamed in `record_keys.yml`) is listed in `import/logs/take_downloads_stale.txt`, for a person to remove.
+* **Done December 20, without the files:** every state's repository made and `take_downloads --files none` run (the
+  infos, manifests, keys): 21,524 Form 20s and 1,147 the sites listed but did not give, 274 Form 20s with a serial, 61
+  lists of polling stations in 7,727 files (650 with a serial: Uttar Pradesh's 518 district PDFs). **The files** (46
+  GB) are cloned on the Mac, where reading them is quick: `scripts/take_all_downloads.sh`, which also takes each
+  file's SHA-1.
+

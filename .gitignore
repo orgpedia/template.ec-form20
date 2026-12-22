@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+
+# editors and the OS
+*~
+*.swp
+.DS_Store
+.idea/
+.vscode/
+
+# credentials and settings (env.example lists them)
+.env
+
+# make trial's output
+trial/

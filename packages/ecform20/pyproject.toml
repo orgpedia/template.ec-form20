@@ -1,0 +1,49 @@
+[project]
+name = "ecform20"
+version = "0.1.0"
+description = "Every state's Form 20 repository's code: the import part, the Form 20 tasks for docflow, the sync with Orgpedia/ec-form20 (template.ec-form20 spec §E2)"
+requires-python = ">=3.12"
+dependencies = [
+  "govdoc",
+  "govdoc-flow[ocr,unipdf,indic,scans]",  # indic: IndicOCR by batch; scans: rules read from page images
+  "opencv-python-headless>=4.9",          # scangrid.py: a scanned page's rules, tilt and turn (f20_scan_tables)
+  "huggingface-hub>=0.34",
+  "internetarchive>=5.0.5",
+  "playwright>=1.47",                     # the installed Chrome for sites that refuse other clients (imp/lib/http.py)
+  "pypdfium2>=4.30",
+  "python-dotenv>=1.0",
+  "pyyaml>=6.0",
+  "requests>=2.32",
+]
+
+[project.scripts]
+ecform20 = "ecform20.cli:main"
+
+# the Form 20 tasks (f20_page_kind, f20_scan_tables, f20_check), found by docflow like its own
+[project.entry-points."docflow.tasks"]
+ecform20 = "ecform20.tasks"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ecform20"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+indent-width = 2
+
+# for building and testing the package here (make test at the template's top): orgpedia/doc, two levels up
+# (~/orgpedia/doc beside ~/orgpedia/ec-form20/template.ec-form20).
+# A state's repository pins its own sources (template/pyproject.toml.jinja); these are not used there.
+[tool.uv.sources]
+govdoc = { path = "../../../../doc/packages/govdoc", editable = true }
+govdoc-flow = { path = "../../../../doc/packages/docflow", editable = true }

@@ -1,0 +1,15 @@
+{%- set s = states[state] -%}
+# {{ s.name }}'s settings, rendered from template.ec-form20's states.yml by copier (spec.md §E5a): change them there,
+# then make update_from_copier. The code reads this file: the state's code, its elections and keys, the flow's ids.
+code: {{ state }}
+name: {{ s.name }}
+kind: {{ s.kind | default('state') }}
+dataset: {{ s.dataset | default('Orgpedia/ec-form20') }}
+profile: {{ s.profile | default('') }}
+doc_type: {{ s.doc_type | default(state ~ '_form20') }}
+id_prefix: {{ s.id_prefix | default(state | upper ~ 'F20_') }}
+languages: {{ s.languages | default(['eng']) | to_json }}
+elections:
+{%- for code, e in s.elections.items() %}
+  {{ code }}: {{ e | to_json }}
+{%- endfor %}

@@ -1,0 +1,62 @@
+{%- set s = states[state] -%}
+# Settings a person changes, in the shape of import.md §I7d. Read by every program of the import part (ecform20.imp).
+# Written once by copier from states.yml; the repository's own after. Each value says what it counts, what happens
+# at its limit, and how to change it for one run only (§I7 rule 9).
+
+# --- The repository's shape (spec.md §E1, §E3; set once) --------------------------------------------------------------
+domains: {{ state }}                    # the state is the one domain
+layout: zips                     # a zip an election on the dataset
+dataset: Orgpedia/ec-form20      # each state writes only its own folders (§E1)
+
+# --- The publisher ---------------------------------------------------------------------------------------------------
+publisher:
+  # The lists of sources are import/config/form20/manifests/<election>.csv, a person's; the elections, their codes and
+  # counting days are state.yml's.
+  clients: {{ (s.publisher | default({})).clients | default({}) | to_json }}   # how each host is reached; a host not named: requests
+  user_agent: "{{ (s.publisher | default({})).user_agent | default('Mozilla/5.0 ' ~ state ~ '-form20 (Orgpedia; polite)') }}"
+
+# --- Tries (§I7 rule 3) ------------------------------------------------------------------------------------------------
+# A try is one attempt on one day; a source is tried at most once a day by each program, so 10 tries take at least
+# 10 days. At the limit no program tries the source again for that service, and `make check_import` lists it.
+# For one run, without changing this file:   make download MAX_ATTEMPTS=13
+download_attempts: 10
+wayback_attempts: 5
+archive_attempts: 3
+
+# --- Being gentle with the sites (§I7 rule 1, rule 6) ------------------------------------------------------------------
+pause_seconds: [3, 6]            # a random pause before every request to a publisher; never under 1 (old scripts: 5)
+second_go_pause_seconds: 30      # the pause before a download's second go, within the same try (none after a 404)
+circuit_breaker: 10              # failures in a row (a 404 is not one): the site is taken as down and the run stops
+timeout_seconds: 300             # a request abandoned after this (a failure); the largest Forms are over 15 MB
+
+# --- The crawl ---------------------------------------------------------------------------------------------------------
+crawl:
+  stop_known: 0                  # the manifests are read whole; there are no pages to stop at
+  max_pages: 0                   # the listing pages the manifests name (39) are fetched every crawl, as evidence
+
+# --- Windows (§I7a): no daily or weekly job here; kept for `DAYS=` ------------------------------------
+daily_days: 7
+weekly_days: 21
+
+# --- The Wayback Machine: the last of the copies -------------------------------------------------------
+wayback:
+  pause_seconds: [4, 8]
+  poll_seconds: 20
+  max_wait_minutes: 10           # a capture not done by then stays pending; the next run looks at it
+  in_flight: 4                   # captures open at once
+  reuse_days: 30                 # a capture newer than this is reused, not made again
+
+# --- archive.org: before the Wayback Machine ----------------------------------------------------
+archive:
+  enabled: true                  # false: no item made
+  identifier_prefix: in.elections.   # the item is in.elections.<record_key>: in.elections.mah.ge-2024.ac216.form20
+  collection: opensource         # until the requested collection is made; then its name, and `make archive_metadata`
+  pause_seconds: [2, 5]
+  backoff_seconds: 3600          # archive.org busy: the wait before the same source is tried again; not a try
+
+# --- Jobs (§I7b) -------------------------------------------------------------------------------------------------------
+artifact_retention_days: 14      # two weekends to fix a failure; artifacts expire, nothing deletes them
+
+# --- pdfinfo -----------------------------------------------------------------------------------------------------------
+pdfinfo:
+  legacy_fonts: []               # 8-bit font families, spotted by name; none seen in the Form 20s so far

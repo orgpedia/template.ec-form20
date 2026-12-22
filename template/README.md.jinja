@@ -1,0 +1,25 @@
+# {{ state }}-form20
+
+{{ states[state].name }}'s Form 20s, the final result sheets of its elections: every candidate's votes at every
+polling station, each traceable to the cell of the page it was read from. Made from
+[orgpedia/template.ec-form20](https://github.com/orgpedia/template.ec-form20) (its spec.md); the code is the
+`ecform20` package there, and docflow and GovDoc from [orgpedia/doc](https://github.com/orgpedia/doc).
+
+The sources and the GovDoc files are on the HuggingFace dataset
+[Orgpedia/ec-form20](https://huggingface.co/datasets/Orgpedia/ec-form20), in `pdfs/{{ state }}/` and
+`govdocs/{{ state }}/`, a zip an election.
+
+    cp env.example .env      # and fill it in
+    make install
+    make list_all pull_hf import flow
+    make help                # every target
+
+The elections are in `state.yml`; what this state decides for itself is in `SPEC.md`.
+
+## Status
+
+<!-- status:start -->
+<!-- status:end -->
+
+**Licences.** The Form 20s are the Election Commission's and the Chief Electoral Officers' publications. The text of
+scanned pages is read by IndicOCR (Bodhan AI) and is under the Indic Open Model License (attribution, share-alike).

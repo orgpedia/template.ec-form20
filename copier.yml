@@ -1,0 +1,61 @@
+# A state's Form 20 repository (spec.md §E1, §E5). Copier asks only the state's code; everything else that is the
+# state's own (its name, elections, profile, ids, the publisher's clients) is its entry in states.yml, rendered into
+# its state.yml on every copy and update. Give the template's full path: copier saves it in .copier-answers.yml, and
+# copier update reads it from inside the repo.
+#
+#   copier copy --trust --defaults --data state=<code> ~/orgpedia/template.ec-form20 ~/orgpedia/<code>-form20
+#   make update_from_copier                   (in a state's repo: states.yml's and the template's changes)
+
+_subdirectory: template
+_templates_suffix: .jinja
+_answers_file: .copier-answers.yml
+_preserve_symlinks: true
+# a state whose entry has no flow (every one but Maharashtra's, so far) is made with import/ only (spec.md §E16)
+_exclude:
+  - "{% if not (states[state].flow | default(false)) %}flow{% else %}__no_such_file__{% endif %}"
+  - "~*"
+  - "*.py[co]"
+  - "__pycache__"
+  - ".git"
+  - ".DS_Store"
+
+# Written once, then the repo's own (spec.md §E5): a person's settings, decisions and notes
+_skip_if_exists:
+  - SPEC.md
+  - import/config/settings.yml
+  - import/config/form20/record_keys.yml
+  - flow/form20/build_doc_/conf/README.md
+  - import/config/form20/manifests/README.md
+
+_message_after_copy: |
+  Made {{ state }}-form20 ({{ states[state].name }}). Next, in {{ _copier_conf.dst_path }}:
+    git init (if new), then: cp env.example .env       (and fill it in)
+    make install
+    make list_all pull_hf import        (a state already on the dataset)
+    or: make crawl download             (a new state: its manifests in import/config/form20/manifests/ first)
+    make flow, make ocr (the price), make ocr PAY=1, make export push_hf, git commit
+
+# every state's settings, by code (computed: never asked, never saved in .copier-answers.yml)
+states:
+  type: yaml
+  when: false
+  default: "{% include 'states.yml' %}"
+
+state:
+  type: str
+  help: The state's code, two or three lower case letters (mah, kar…); its entry in states.yml
+  validator: >-
+    {% if not state | regex_search('^[a-z]{2,3}$') %}two or three lower case letters{% elif state not in states
+    %}not in states.yml: add the state there first{% endif %}
+
+# The code a state runs, pinned by tag (spec.md §E2): computed, so a new release here (both tags raised together)
+# reaches every repo by make update_from_copier. make dev puts the local checkouts in while the code is being built.
+doc_tag:
+  type: str
+  when: false
+  default: "v0.7.21"
+
+template_tag:
+  type: str
+  when: false
+  default: "v0.1.0"

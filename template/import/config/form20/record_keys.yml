@@ -1,0 +1,9 @@
+# A person's decisions on keys (spec.md §E4): a key given by hand to a file a manifest lists (by its URL), and the
+# earlier versions a publisher replaced, each a source of its own (listed: false, version_of the later key).
+#
+# by_url:
+#   https://…/second-file.pdf: <state>.ae-2024.ac210-2.form20
+# earlier_versions:
+#   <state>.ae-2024.ac223-v1.form20: {version_of: <state>.ae-2024.ac223.form20, source_url: "https://…", note: "…"}
+by_url: {}
+earlier_versions: {}

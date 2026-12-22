@@ -1,0 +1,57 @@
+{%- set s = states[state] -%}
+# {{ state }}-form20, form20/build_doc_ (template.ec-form20 spec.md §E7): each Form 20's GovDoc file, as printed.
+# The text layer first, free; a page whose text layer gives nothing (a scan) tagged text_layer: bad and its table read
+# by IndicOCR in strips of rows (paid, by batch: make ocr). The trials of December 12, 2026 (mahform20_old): no
+# Tesseract, no word boxes from a second engine; the rows from the table's rules, the columns from IndicOCR's HTML.
+# Paths are relative to this file: the PDFs are ../input/pdfs/, links to the sources import/pdfs.txt lists (make
+# input). Settings here are for every Form: nothing is set for one file.
+storage: {layout: task, export: ../../../../export/form20/build_doc_}
+# Outside data, pinned: the document profile, src/data/profiles/<version>.json (written by make import)
+data: {profiles: {{ s.profile }}}
+
+# source file name -> reason
+exclude: {}
+
+flow:
+  - name: import
+    task: import_manifest
+    config: {paths: ["../input/pdfs/**/*.pdf"], portal: {{ s.portal | default(state ~ 'form20') }}}
+
+  # The text layer (unipdf): Unicode for Indic fonts, styles. No OCR in this pass (ocr: none): a page with no usable
+  # text layer is left for the scan step (core:text_left), words in legacy fonts or invisible reported, not read.
+  - name: text
+    task: pdf_words
+    config: {languages: {{ s.languages | default(['eng']) | to_json }}, ocr: none}
+  - name: layer_kind
+    task: text_layer_kind
+    config: {step: text}
+
+  # Lines that stop at the table's rules, then each page's kind (from its words), then the table blocks (a table
+  # running over pages is one block) and their cells. The three table steps share the settings (a YAML anchor).
+  - name: lines
+    task: ruled_lines
+    config: {settings: &rules {vertical_strategy: lines, horizontal_strategy: lines}}
+  - name: page_kind
+    task: f20_page_kind
+  - name: layout
+    task: pdftable_finder
+    config: {settings: *rules}
+  - name: tables
+    task: pdftable_cells
+    config: {settings: *rules, header_rows: auto, data_rows: true}
+  - name: table_check
+    task: ruled_table_check
+    config: {serials: true}
+
+  # The file's one document ({{ s.id_prefix }} and the file id), after its scanned pages (text_layer: bad) are read by
+  # IndicOCR in strips of rows (spec.md §E7.3). A splitter, so docflow sets aside only the documents before it runs.
+  # Paid, so never called in a plain run: make flow lists the strips (DOCFLOW_DEFER) and the files wait; make ocr
+  # PAY=1 sends them as batches.
+  - name: scan_split
+    task: f20_scan_tables
+    config: {doc_type: {{ s.doc_type }}, id_prefix: {{ s.id_prefix }}}
+
+  # The Form's own arithmetic (spec.md §E7.5), on the numbers as printed. Last: a checker applies where the step
+  # before it applies, and scan_split applies to every file.
+  - name: check
+    task: f20_check

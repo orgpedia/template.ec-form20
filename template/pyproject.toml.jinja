@@ -1,0 +1,19 @@
+[project]
+name = "{{ state }}-form20"
+version = "0"
+description = "{{ states[state].name }}'s Form 20s, the final result sheets of its elections, on GovDoc and docflow (orgpedia/template.ec-form20)"
+requires-python = ">=3.12"
+dependencies = ["govdoc", "govdoc-flow[ocr,unipdf,indic,scans]", "govdoc-studio", "ecform20"]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# pinned by tag (spec.md §E2); uv.lock records the commits. make dev installs the local checkouts over them
+govdoc = { git = "https://github.com/orgpedia/doc", tag = "{{ doc_tag }}", subdirectory = "packages/govdoc" }
+govdoc-flow = { git = "https://github.com/orgpedia/doc", tag = "{{ doc_tag }}", subdirectory = "packages/docflow" }
+govdoc-studio = { git = "https://github.com/orgpedia/doc", tag = "{{ doc_tag }}", subdirectory = "packages/studio" }
+ecform20 = { git = "https://github.com/orgpedia/template.ec-form20", tag = "{{ template_tag }}", subdirectory = "packages/ecform20" }

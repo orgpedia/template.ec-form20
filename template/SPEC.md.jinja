@@ -1,0 +1,17 @@
+# {{ state }}-form20: what {{ states[state].name }} decides for itself
+
+**Builds on:** template.ec-form20's spec.md, which holds everything every state shares. This file holds only what is
+this state's own: its sources and publishers, the notes on its Forms, and its decisions. Written once by copier; the
+repository's own after.
+
+## S1. The sources
+
+| Election | Publisher | Forms | Notes |
+|---|---|---|---|
+{%- for code, e in states[state].elections.items() %}
+| {{ code }} ({{ e.topic }}) | {{ e.publisher }} | {{ e.constituencies }} | |
+{%- endfor %}
+
+## S2. Notes on the Forms
+
+## S3. Decisions

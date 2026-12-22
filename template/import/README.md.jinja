@@ -1,0 +1,16 @@
+# import/
+
+The import part of {{ states[state].name }}'s Form 20s (orgpedia/doc import.md; template.ec-form20 spec.md §E5, §E6).
+
+Two domains below the state (spec.md §E3): `form20` (the Form 20s) and `pslists` (the lists of polling stations).
+
+* `config/`: the settings (`settings.yml`) and the constituencies, shared; each form's own in `config/<form>/`: the
+  manifests a person keeps (`manifests/<election>.csv`) and a person's decisions on keys (`record_keys.yml`). The
+  elections are in `../state.yml`.
+* `infos/{{ state }}/<form>/<election>/<kind>.jsonl`: the records (urlinfos, downloadinfos, pdfinfos, hfinfos,
+  waybackinfos, archiveinfos), beside the sources, committed.
+* `pdfs/{{ state }}/form20/<election>/<key>.pdf` and `xlsx/{{ state }}/pslists/<election>/<key>.en.xlsx` (and
+  `.mr.xlsx`): the sources, the top folder their files' kind, downloaded or taken out of the dataset's zips; never
+  committed.
+* `pdfs.txt`: the Forms to work on (`make list_all`); `downloads.txt`: the sources still to download (`make register`).
+  A line each, `<state>/<form>/<election>/<key>`.

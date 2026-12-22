@@ -1,0 +1,772 @@
+# Every state's settings (spec.md §E5a), by its code; copier renders a state's entry into its state.yml.
+# Written for the states of data_ec_form20 by scripts/states_from_downloads.py (December 20), Maharashtra's
+# by hand (mahform20_old's). A state's elections: those its downloads have; a counting day (counted_on) is
+# added when known. flow: whether the repository has the flow (only Maharashtra's so far: the others are
+# taken only as far as import/).
+
+an:
+  name: Andaman and Nicobar Islands
+  kind_of_place: ut
+  repository: orgpedia/an-form20
+  doc_type: an_form20
+  id_prefix: ANF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+
+ap:
+  name: Andhra Pradesh
+  kind_of_place: state
+  repository: orgpedia/ap-form20
+  doc_type: ap_form20
+  id_prefix: APF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2004: {topic: "Andhra Pradesh Assembly 2004"}
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2009: {topic: "Andhra Pradesh Assembly 2009"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2019: {topic: "Andhra Pradesh Assembly 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+
+ar:
+  name: Arunachal Pradesh
+  kind_of_place: state
+  repository: orgpedia/ar-form20
+  doc_type: ar_form20
+  id_prefix: ARF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2024: {topic: "Arunachal Pradesh Assembly 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+as:
+  name: Assam
+  kind_of_place: state
+  repository: orgpedia/as-form20
+  doc_type: as_form20
+  id_prefix: ASF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2006: {topic: "Assam Assembly 2006"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2011: {topic: "Assam Assembly 2011"}
+    ab-2013: {topic: "Assam Assembly by-elections 2013"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ae-2016: {topic: "Assam Assembly 2016"}
+    ab-2016: {topic: "Assam Assembly by-elections 2016"}
+    ab-2017: {topic: "Assam Assembly by-elections 2017"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ae-2026: {topic: "Assam Assembly 2026"}
+
+br:
+  name: Bihar
+  kind_of_place: state
+  repository: orgpedia/br-form20
+  doc_type: br_form20
+  id_prefix: BRF20_
+  flow: false
+  publisher: {}
+  elections:
+    ab-2013: {topic: "Bihar Assembly by-elections 2013"}
+    ab-2014: {topic: "Bihar Assembly by-elections 2014"}
+    ab-2019: {topic: "Bihar Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2020: {topic: "Bihar Assembly 2020"}
+    gb-2020: {topic: "Lok Sabha by-elections 2020"}
+    ab-2021: {topic: "Bihar Assembly by-elections 2021"}
+    ab-2022: {topic: "Bihar Assembly by-elections 2022"}
+    ab-2024: {topic: "Bihar Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ae-2025: {topic: "Bihar Assembly 2025"}
+    ae-2026: {topic: "Bihar Assembly 2026"}
+
+cg:
+  name: Chhattisgarh
+  kind_of_place: state
+  repository: orgpedia/cg-form20
+  doc_type: cg_form20
+  id_prefix: CGF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2008: {topic: "Chhattisgarh Assembly 2008"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    gb-2011: {topic: "Lok Sabha by-elections 2011"}
+    ae-2013: {topic: "Chhattisgarh Assembly 2013"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ae-2018: {topic: "Chhattisgarh Assembly 2018"}
+    ab-2019: {topic: "Chhattisgarh Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2020: {topic: "Chhattisgarh Assembly by-elections 2020"}
+    ab-2022: {topic: "Chhattisgarh Assembly by-elections 2022"}
+    ae-2023: {topic: "Chhattisgarh Assembly 2023"}
+    ab-2024: {topic: "Chhattisgarh Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ab-unknown: {topic: "Chhattisgarh Assembly by-elections (year not known)"}
+
+ch:
+  name: Chandigarh
+  kind_of_place: ut
+  repository: orgpedia/ch-form20
+  doc_type: ch_form20
+  id_prefix: CHF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+dd:
+  name: Dadra and Nagar Haveli and Daman and Diu
+  kind_of_place: ut
+  repository: orgpedia/dd-form20
+  doc_type: dd_form20
+  id_prefix: DDF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+dl:
+  name: Delhi
+  kind_of_place: ut
+  repository: orgpedia/dl-form20
+  doc_type: dl_form20
+  id_prefix: DLF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2020: {topic: "Delhi Assembly 2020"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ae-2025: {topic: "Delhi Assembly 2025"}
+
+ga:
+  name: Goa
+  kind_of_place: state
+  repository: orgpedia/ga-form20
+  doc_type: ga_form20
+  id_prefix: GAF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-1967: {topic: "Goa Assembly 1967"}
+    ae-1972: {topic: "Goa Assembly 1972"}
+    ae-1977: {topic: "Goa Assembly 1977"}
+    ae-1980: {topic: "Goa Assembly 1980"}
+    ae-1984: {topic: "Goa Assembly 1984"}
+    ae-1989: {topic: "Goa Assembly 1989"}
+    ae-1994: {topic: "Goa Assembly 1994"}
+    ae-1999: {topic: "Goa Assembly 1999"}
+    ae-2002: {topic: "Goa Assembly 2002"}
+    ae-2007: {topic: "Goa Assembly 2007"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2012: {topic: "Goa Assembly 2012"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2015: {topic: "Goa Assembly by-elections 2015"}
+    ae-2017: {topic: "Goa Assembly 2017"}
+    ab-2017: {topic: "Goa Assembly by-elections 2017"}
+    ab-2019: {topic: "Goa Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2022: {topic: "Goa Assembly 2022"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+guj:
+  name: Gujarat
+  kind_of_place: state
+  repository: orgpedia/guj-form20
+  doc_type: guj_form20
+  id_prefix: GUJF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2002: {topic: "Gujarat Assembly 2002"}
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2007: {topic: "Gujarat Assembly 2007"}
+    ab-2009: {topic: "Gujarat Assembly by-elections 2009"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ab-2010: {topic: "Gujarat Assembly by-elections 2010"}
+    ab-2011: {topic: "Gujarat Assembly by-elections 2011"}
+    ae-2012: {topic: "Gujarat Assembly 2012"}
+    ab-2012: {topic: "Gujarat Assembly by-elections 2012"}
+    ab-2013: {topic: "Gujarat Assembly by-elections 2013"}
+    ab-2014: {topic: "Gujarat Assembly by-elections 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2016: {topic: "Gujarat Assembly by-elections 2016"}
+    ae-2017: {topic: "Gujarat Assembly 2017"}
+    ab-2018: {topic: "Gujarat Assembly by-elections 2018"}
+    ab-2019: {topic: "Gujarat Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2020: {topic: "Gujarat Assembly by-elections 2020"}
+    ab-2021: {topic: "Gujarat Assembly by-elections 2021"}
+    ae-2022: {topic: "Gujarat Assembly 2022"}
+    ab-2024: {topic: "Gujarat Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ab-2025: {topic: "Gujarat Assembly by-elections 2025"}
+    ab-2026: {topic: "Gujarat Assembly by-elections 2026"}
+
+hp:
+  name: Himachal Pradesh
+  kind_of_place: state
+  repository: orgpedia/hp-form20
+  doc_type: hp_form20
+  id_prefix: HPF20_
+  flow: false
+  publisher: {}
+  elections: {}
+
+hr:
+  name: Haryana
+  kind_of_place: state
+  repository: orgpedia/hr-form20
+  doc_type: hr_form20
+  id_prefix: HRF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2009: {topic: "Haryana Assembly 2009"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2014: {topic: "Haryana Assembly 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ae-2019: {topic: "Haryana Assembly 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2020: {topic: "Haryana Assembly by-elections 2020"}
+    ab-2021: {topic: "Haryana Assembly by-elections 2021"}
+    ab-2022: {topic: "Haryana Assembly by-elections 2022"}
+    ae-2024: {topic: "Haryana Assembly 2024"}
+    ab-2024: {topic: "Haryana Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+jh:
+  name: Jharkhand
+  kind_of_place: state
+  repository: orgpedia/jh-form20
+  doc_type: jh_form20
+  id_prefix: JHF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2014: {topic: "Jharkhand Assembly 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2016: {topic: "Jharkhand Assembly by-elections 2016"}
+    ab-2017: {topic: "Jharkhand Assembly by-elections 2017"}
+    ab-2018: {topic: "Jharkhand Assembly by-elections 2018"}
+    ae-2019: {topic: "Jharkhand Assembly 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2020: {topic: "Jharkhand Assembly by-elections 2020"}
+    ab-2021: {topic: "Jharkhand Assembly by-elections 2021"}
+
+jk:
+  name: Jammu and Kashmir
+  kind_of_place: ut
+  repository: orgpedia/jk-form20
+  doc_type: jk_form20
+  id_prefix: JKF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-1998: {topic: "Lok Sabha 1998"}
+    ae-2002: {topic: "Jammu and Kashmir Assembly 2002"}
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ab-2005: {topic: "Jammu and Kashmir Assembly by-elections 2005"}
+    ab-2007: {topic: "Jammu and Kashmir Assembly by-elections 2007"}
+    ae-2008: {topic: "Jammu and Kashmir Assembly 2008"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2014: {topic: "Jammu and Kashmir Assembly 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2016: {topic: "Jammu and Kashmir Assembly by-elections 2016"}
+    gb-2017: {topic: "Lok Sabha by-elections 2017"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+
+kar:
+  name: Karnataka
+  kind_of_place: state
+  repository: orgpedia/kar-form20
+  doc_type: kar_form20
+  id_prefix: KARF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2008: {topic: "Karnataka Assembly 2008"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2013: {topic: "Karnataka Assembly 2013"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ae-2018: {topic: "Karnataka Assembly 2018"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2023: {topic: "Karnataka Assembly 2023"}
+    ge-2024: {house: lok_sabha, body: Lok Sabha, topic: Lok Sabha 2024, delimitation: ka_2008,
+              constituencies: 224, publisher: ceo, names: [LokSabha2024, LS2024, ls2024, "2024-06"]}
+
+kl:
+  name: Kerala
+  kind_of_place: state
+  repository: orgpedia/kl-form20
+  doc_type: kl_form20
+  id_prefix: KLF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2011: {topic: "Kerala Assembly 2011"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2015: {topic: "Kerala Assembly by-elections 2015"}
+    ae-2016: {topic: "Kerala Assembly 2016"}
+    ab-2017: {topic: "Kerala Assembly by-elections 2017"}
+    ab-2018: {topic: "Kerala Assembly by-elections 2018"}
+    ab-2019: {topic: "Kerala Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2021: {topic: "Kerala Assembly 2021"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ab-2025: {topic: "Kerala Assembly by-elections 2025"}
+    ae-2026: {topic: "Kerala Assembly 2026"}
+    gb-unknown: {topic: "Lok Sabha by-elections (year not known)"}
+
+ld:
+  name: Lakshadweep
+  kind_of_place: ut
+  repository: orgpedia/ld-form20
+  doc_type: ld_form20
+  id_prefix: LDF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+mah:
+  name: Maharashtra
+  repository: orgpedia/mah-form20
+  profile: mahform20-1
+  doc_type: mh_form20
+  id_prefix: MHF20_
+  portal: mahform20
+  flow: true
+  languages: [mar, eng]
+  publisher:
+    clients: {ceoelection.maharashtra.gov.in: chrome}   # the site refuses macOS's TLS; the installed Chrome works
+    user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) mah-form20 (Orgpedia; polite)"
+  elections:
+    ge-2009: {house: lok_sabha, body: Lok Sabha, topic: Lok Sabha 2009, counted_on: "2009-05-16", delimitation: mh_2008,
+              constituencies: 288, publisher: ceo, names: [LokSabha2009, LS2009, ls2009, "2009-05"]}
+    ae-2009: {house: assembly, body: Maharashtra Legislative Assembly, topic: Maharashtra Assembly 2009,
+              counted_on: "2009-10-22", delimitation: mh_2008, constituencies: 288, publisher: ceo,
+              names: [Assembly2009, AC2009, ac2009, "2009-10"]}
+    ge-2014: {house: lok_sabha, body: Lok Sabha, topic: Lok Sabha 2014, counted_on: "2014-05-16", delimitation: mh_2008,
+              constituencies: 288, publisher: ceo, names: [LokSabha2014, LS2014, ls2014, "2014-05"]}
+    ae-2014: {house: assembly, body: Maharashtra Legislative Assembly, topic: Maharashtra Assembly 2014,
+              counted_on: "2014-10-19", delimitation: mh_2008, constituencies: 288, publisher: ceo,
+              names: [Assembly2014, AC2014, ac2014, "2014-10"]}
+    ge-2019: {house: lok_sabha, body: Lok Sabha, topic: Lok Sabha 2019, counted_on: "2019-05-23", delimitation: mh_2008,
+              constituencies: 288, publisher: ceo, names: [LokSabha2019, LS2019, ls2019, "2019-05"]}
+    ae-2019: {house: assembly, body: Maharashtra Legislative Assembly, topic: Maharashtra Assembly 2019,
+              counted_on: "2019-10-24", delimitation: mh_2008, constituencies: 288, publisher: ceo,
+              names: [Assembly2019, AC2019, ac2019, "2019-10"]}
+    ge-2024: {house: lok_sabha, body: Lok Sabha, topic: Lok Sabha 2024, counted_on: "2024-06-04", delimitation: mh_2008,
+              constituencies: 288, publisher: ceo, names: [LokSabha2024, LS2024, ls2024, "2024-06"]}
+    ae-2024: {house: assembly, body: Maharashtra Legislative Assembly, topic: Maharashtra Assembly 2024,
+              counted_on: "2024-11-23", delimitation: mh_2008, constituencies: 288, publisher: district,
+              names: [Assembly2024, AC2024, ac2024, "2024-11"]}
+
+ml:
+  name: Meghalaya
+  kind_of_place: state
+  repository: orgpedia/ml-form20
+  doc_type: ml_form20
+  id_prefix: MLF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2008: {topic: "Meghalaya Assembly 2008"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2013: {topic: "Meghalaya Assembly 2013"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2015: {topic: "Meghalaya Assembly by-elections 2015"}
+    gb-2016: {topic: "Lok Sabha by-elections 2016"}
+    ae-2018: {topic: "Meghalaya Assembly 2018"}
+    ab-2018: {topic: "Meghalaya Assembly by-elections 2018"}
+    ab-2019: {topic: "Meghalaya Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2021: {topic: "Meghalaya Assembly by-elections 2021"}
+    ae-2023: {topic: "Meghalaya Assembly 2023"}
+    ab-2024: {topic: "Meghalaya Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+mn:
+  name: Manipur
+  kind_of_place: state
+  repository: orgpedia/mn-form20
+  doc_type: mn_form20
+  id_prefix: MNF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2002: {topic: "Manipur Assembly 2002"}
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2007: {topic: "Manipur Assembly 2007"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2012: {topic: "Manipur Assembly 2012"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2015: {topic: "Manipur Assembly by-elections 2015"}
+    ae-2017: {topic: "Manipur Assembly 2017"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2020: {topic: "Manipur Assembly by-elections 2020"}
+    ae-2022: {topic: "Manipur Assembly 2022"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+mp:
+  name: Madhya Pradesh
+  kind_of_place: state
+  repository: orgpedia/mp-form20
+  doc_type: mp_form20
+  id_prefix: MPF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2015: {topic: "Madhya Pradesh Assembly by-elections 2015"}
+    ab-2016: {topic: "Madhya Pradesh Assembly by-elections 2016"}
+    ab-2017: {topic: "Madhya Pradesh Assembly by-elections 2017"}
+    ae-2018: {topic: "Madhya Pradesh Assembly 2018"}
+    ab-2018: {topic: "Madhya Pradesh Assembly by-elections 2018"}
+    ab-2019: {topic: "Madhya Pradesh Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2020: {topic: "Madhya Pradesh Assembly by-elections 2020"}
+    ab-2021: {topic: "Madhya Pradesh Assembly by-elections 2021"}
+    ae-2023: {topic: "Madhya Pradesh Assembly 2023"}
+    ab-2024: {topic: "Madhya Pradesh Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+mz:
+  name: Mizoram
+  kind_of_place: state
+  repository: orgpedia/mz-form20
+  doc_type: mz_form20
+  id_prefix: MZF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2003: {topic: "Mizoram Assembly 2003"}
+    ab-2004: {topic: "Mizoram Assembly by-elections 2004"}
+    ab-2005: {topic: "Mizoram Assembly by-elections 2005"}
+    ab-2006: {topic: "Mizoram Assembly by-elections 2006"}
+    ae-2008: {topic: "Mizoram Assembly 2008"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2015: {topic: "Mizoram Assembly by-elections 2015"}
+    ae-2018: {topic: "Mizoram Assembly 2018"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2021: {topic: "Mizoram Assembly by-elections 2021"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+nl:
+  name: Nagaland
+  kind_of_place: state
+  repository: orgpedia/nl-form20
+  doc_type: nl_form20
+  id_prefix: NLF20_
+  flow: false
+  publisher: {}
+  elections: {}
+
+od:
+  name: Odisha
+  kind_of_place: state
+  repository: orgpedia/od-form20
+  doc_type: od_form20
+  id_prefix: ODF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2004: {topic: "Odisha Assembly 2004"}
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2009: {topic: "Odisha Assembly 2009"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ab-2012: {topic: "Odisha Assembly by-elections 2012"}
+    ae-2014: {topic: "Odisha Assembly 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ae-2019: {topic: "Odisha Assembly 2019"}
+    ab-2019: {topic: "Odisha Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2020: {topic: "Odisha Assembly by-elections 2020"}
+    ab-2021: {topic: "Odisha Assembly by-elections 2021"}
+    ab-2022: {topic: "Odisha Assembly by-elections 2022"}
+    ab-2023: {topic: "Odisha Assembly by-elections 2023"}
+    ae-2024: {topic: "Odisha Assembly 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ab-2025: {topic: "Odisha Assembly by-elections 2025"}
+
+pb:
+  name: Punjab
+  kind_of_place: state
+  repository: orgpedia/pb-form20
+  doc_type: pb_form20
+  id_prefix: PBF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2012: {topic: "Punjab Assembly 2012"}
+    ab-2012: {topic: "Punjab Assembly by-elections 2012"}
+    ab-2013: {topic: "Punjab Assembly by-elections 2013"}
+    ab-2014: {topic: "Punjab Assembly by-elections 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2015: {topic: "Punjab Assembly by-elections 2015"}
+    ab-2016: {topic: "Punjab Assembly by-elections 2016"}
+    ae-2017: {topic: "Punjab Assembly 2017"}
+    gb-2017: {topic: "Lok Sabha by-elections 2017"}
+    ab-2018: {topic: "Punjab Assembly by-elections 2018"}
+    ab-2019: {topic: "Punjab Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2022: {topic: "Punjab Assembly 2022"}
+    gb-2022: {topic: "Lok Sabha by-elections 2022"}
+    gb-2023: {topic: "Lok Sabha by-elections 2023"}
+    ab-2024: {topic: "Punjab Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ab-2025: {topic: "Punjab Assembly by-elections 2025"}
+
+py:
+  name: Puducherry
+  kind_of_place: ut
+  repository: orgpedia/py-form20
+  doc_type: py_form20
+  id_prefix: PYF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2006: {topic: "Puducherry Assembly 2006"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2011: {topic: "Puducherry Assembly 2011"}
+    ab-2011: {topic: "Puducherry Assembly by-elections 2011"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ae-2016: {topic: "Puducherry Assembly 2016"}
+    ab-2016: {topic: "Puducherry Assembly by-elections 2016"}
+    ab-2019: {topic: "Puducherry Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2021: {topic: "Puducherry Assembly 2021"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ae-2026: {topic: "Puducherry Assembly 2026"}
+
+rj:
+  name: Rajasthan
+  kind_of_place: state
+  repository: orgpedia/rj-form20
+  doc_type: rj_form20
+  id_prefix: RJF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2003: {topic: "Rajasthan Assembly 2003"}
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2008: {topic: "Rajasthan Assembly 2008"}
+    ae-2013: {topic: "Rajasthan Assembly 2013"}
+    ab-2014: {topic: "Rajasthan Assembly by-elections 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2017: {topic: "Rajasthan Assembly by-elections 2017"}
+    ae-2018: {topic: "Rajasthan Assembly 2018"}
+    ab-2018: {topic: "Rajasthan Assembly by-elections 2018"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2023: {topic: "Rajasthan Assembly 2023"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+sk:
+  name: Sikkim
+  kind_of_place: state
+  repository: orgpedia/sk-form20
+  doc_type: sk_form20
+  id_prefix: SKF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2009: {topic: "Sikkim Assembly 2009"}
+    ab-2009: {topic: "Sikkim Assembly by-elections 2009"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2014: {topic: "Sikkim Assembly 2014"}
+    ab-2014: {topic: "Sikkim Assembly by-elections 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2017: {topic: "Sikkim Assembly by-elections 2017"}
+    ae-2019: {topic: "Sikkim Assembly 2019"}
+    ab-2019: {topic: "Sikkim Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2024: {topic: "Sikkim Assembly 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+tel:
+  name: Telangana
+  kind_of_place: state
+  repository: orgpedia/tel-form20
+  doc_type: tel_form20
+  id_prefix: TELF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2004: {topic: "Telangana Assembly 2004"}
+    ab-2004: {topic: "Telangana Assembly by-elections 2004"}
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ab-2005: {topic: "Telangana Assembly by-elections 2005"}
+    ab-2006: {topic: "Telangana Assembly by-elections 2006"}
+    gb-2006: {topic: "Lok Sabha by-elections 2006"}
+    ab-2008: {topic: "Telangana Assembly by-elections 2008"}
+    gb-2008: {topic: "Lok Sabha by-elections 2008"}
+    ae-2009: {topic: "Telangana Assembly 2009"}
+    ab-2009: {topic: "Telangana Assembly by-elections 2009"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ab-2010: {topic: "Telangana Assembly by-elections 2010"}
+    ab-2011: {topic: "Telangana Assembly by-elections 2011"}
+    gb-2011: {topic: "Lok Sabha by-elections 2011"}
+    ab-2012: {topic: "Telangana Assembly by-elections 2012"}
+    gb-2012: {topic: "Lok Sabha by-elections 2012"}
+    ab-2013: {topic: "Telangana Assembly by-elections 2013"}
+    ae-2014: {topic: "Telangana Assembly 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    gb-2014: {topic: "Lok Sabha by-elections 2014"}
+    gb-2015: {topic: "Lok Sabha by-elections 2015"}
+    ab-2016: {topic: "Telangana Assembly by-elections 2016"}
+    ae-2018: {topic: "Telangana Assembly 2018"}
+    ab-2019: {topic: "Telangana Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2020: {topic: "Telangana Assembly by-elections 2020"}
+    ab-2021: {topic: "Telangana Assembly by-elections 2021"}
+    ae-2023: {topic: "Telangana Assembly 2023"}
+    ab-2024: {topic: "Telangana Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ab-2025: {topic: "Telangana Assembly by-elections 2025"}
+
+tn:
+  name: Tamil Nadu
+  kind_of_place: state
+  repository: orgpedia/tn-form20
+  doc_type: tn_form20
+  id_prefix: TNF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2006: {topic: "Tamil Nadu Assembly 2006"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2011: {topic: "Tamil Nadu Assembly 2011"}
+    ab-2011: {topic: "Tamil Nadu Assembly by-elections 2011"}
+    ab-2012: {topic: "Tamil Nadu Assembly by-elections 2012"}
+    ab-2013: {topic: "Tamil Nadu Assembly by-elections 2013"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2015: {topic: "Tamil Nadu Assembly by-elections 2015"}
+    ae-2016: {topic: "Tamil Nadu Assembly 2016"}
+    ab-2016: {topic: "Tamil Nadu Assembly by-elections 2016"}
+    ab-2017: {topic: "Tamil Nadu Assembly by-elections 2017"}
+    ab-2019: {topic: "Tamil Nadu Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2021: {topic: "Tamil Nadu Assembly 2021"}
+    ab-2023: {topic: "Tamil Nadu Assembly by-elections 2023"}
+    ab-2024: {topic: "Tamil Nadu Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ab-2025: {topic: "Tamil Nadu Assembly by-elections 2025"}
+    ae-2026: {topic: "Tamil Nadu Assembly 2026"}
+
+tr:
+  name: Tripura
+  kind_of_place: state
+  repository: orgpedia/tr-form20
+  doc_type: tr_form20
+  id_prefix: TRF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-1999: {topic: "Lok Sabha 1999"}
+    gb-2002: {topic: "Lok Sabha by-elections 2002"}
+    ae-2003: {topic: "Tripura Assembly 2003"}
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ae-2008: {topic: "Tripura Assembly 2008"}
+    ab-2009: {topic: "Tripura Assembly by-elections 2009"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ab-2012: {topic: "Tripura Assembly by-elections 2012"}
+    ae-2013: {topic: "Tripura Assembly 2013"}
+    ab-2014: {topic: "Tripura Assembly by-elections 2014"}
+    ab-2015: {topic: "Tripura Assembly by-elections 2015"}
+    ab-2016: {topic: "Tripura Assembly by-elections 2016"}
+    ae-2018: {topic: "Tripura Assembly 2018"}
+    ab-2019: {topic: "Tripura Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2022: {topic: "Tripura Assembly by-elections 2022"}
+    ae-2023: {topic: "Tripura Assembly 2023"}
+    ab-2023: {topic: "Tripura Assembly by-elections 2023"}
+    ab-2024: {topic: "Tripura Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ab-2026: {topic: "Tripura Assembly by-elections 2026"}
+
+uk:
+  name: Uttarakhand
+  kind_of_place: state
+  repository: orgpedia/uk-form20
+  doc_type: uk_form20
+  id_prefix: UKF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2002: {topic: "Uttarakhand Assembly 2002"}
+    ab-2002: {topic: "Uttarakhand Assembly by-elections 2002"}
+    gb-2002: {topic: "Lok Sabha by-elections 2002"}
+    ge-2004: {topic: "Lok Sabha 2004"}
+    ab-2005: {topic: "Uttarakhand Assembly by-elections 2005"}
+    ae-2007: {topic: "Uttarakhand Assembly 2007"}
+    gb-2008: {topic: "Lok Sabha by-elections 2008"}
+    ge-2009: {topic: "Lok Sabha 2009"}
+    ae-2012: {topic: "Uttarakhand Assembly 2012"}
+    ab-2012: {topic: "Uttarakhand Assembly by-elections 2012"}
+    gb-2012: {topic: "Lok Sabha by-elections 2012"}
+    ab-2013: {topic: "Uttarakhand Assembly by-elections 2013"}
+    ab-2014: {topic: "Uttarakhand Assembly by-elections 2014"}
+    ge-2014: {topic: "Lok Sabha 2014"}
+    ab-2015: {topic: "Uttarakhand Assembly by-elections 2015"}
+    ae-2017: {topic: "Uttarakhand Assembly 2017"}
+    ab-2018: {topic: "Uttarakhand Assembly by-elections 2018"}
+    ab-2019: {topic: "Uttarakhand Assembly by-elections 2019"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ab-2021: {topic: "Uttarakhand Assembly by-elections 2021"}
+    ae-2022: {topic: "Uttarakhand Assembly 2022"}
+    ab-2022: {topic: "Uttarakhand Assembly by-elections 2022"}
+    ab-2024: {topic: "Uttarakhand Assembly by-elections 2024"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+up:
+  name: Uttar Pradesh
+  kind_of_place: state
+  repository: orgpedia/up-form20
+  doc_type: up_form20
+  id_prefix: UPF20_
+  flow: false
+  publisher: {}
+  elections:
+    ge-2024: {topic: "Lok Sabha 2024"}
+
+wb:
+  name: West Bengal
+  kind_of_place: state
+  repository: orgpedia/wb-form20
+  doc_type: wb_form20
+  id_prefix: WBF20_
+  flow: false
+  publisher: {}
+  elections:
+    ae-2016: {topic: "West Bengal Assembly 2016"}
+    ge-2019: {topic: "Lok Sabha 2019"}
+    ae-2021: {topic: "West Bengal Assembly 2021"}
+    ab-2021: {topic: "West Bengal Assembly by-elections 2021"}
+    ge-2024: {topic: "Lok Sabha 2024"}
+    ab-2025: {topic: "West Bengal Assembly by-elections 2025"}
+    ae-2026: {topic: "West Bengal Assembly 2026"}
+
