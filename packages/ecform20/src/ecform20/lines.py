@@ -6,24 +6,37 @@ table's cells, and a cell's line then reads "1 279" for 279 votes. Here the foot
 are built, then put on one line, which `pdftable_finder`'s `furniture_patterns` takes out of the table (§E7.6).
 
 A footer is the word "Page" (`footer`) with the page's own number after it on the same row, both taller than the
-page's words by `taller`: never a name in the header or a number in a cell.
+page's words by `taller`: never a name in the header or a number in a cell. Where a table of few candidates is set nearly as
+large as the footer (Kerala, Assam, Gujarat…), size does not tell them apart: with `at_foot` (0.94), the two words are the
+footer too when they end below that share of the page's height, of one size and on one line.
 """
 
 from __future__ import annotations
 
 from statistics import median
-from typing import Optional
+from typing import Any, Optional
 
 from docflow.context import Context
 from docflow.task import task
 from docflow.tasks.pdftables import RuledLinesConfig, ruled_lines
 from govdoc import GovFile, Line, Page, Word
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 
 class F20LinesConfig(RuledLinesConfig):
   footer: str = Field(default="Page", min_length=1)  # the footer's word, before the page's number
   taller: float = Field(default=1.25, gt=1)  # the footer's words are this many times the page's median word height
+  at_foot: Optional[float] = Field(default=None, gt=0.5, lt=1)  # or they end below this share of the page's height
+
+  @model_serializer(mode="wrap")
+  def _with_foot(self, handler: Any) -> dict[str, Any]:
+    """Without `at_foot` or `short_parts` unless set: a file's config, and so its stamp, is what it was before."""
+    out = handler(self)
+    if out.get("at_foot") is None:
+      out.pop("at_foot", None)
+    if out.get("short_parts") == "drop":
+      out.pop("short_parts", None)
+    return out
 
 
 def footer_words(page: Page, config: F20LinesConfig) -> Optional[tuple[Word, Word]]:
@@ -40,6 +53,16 @@ def footer_words(page: Page, config: F20LinesConfig) -> Optional[tuple[Word, Wor
     for b in tall:
       if b.text == str(page.page) and b.bbox[1] <= mid <= b.bbox[3] and 0 <= b.bbox[0] - a.bbox[2] <= 2 * height:
         return a, b
+  if config.at_foot is not None and page.height:
+    low = [w for w in words if w.bbox[3] > config.at_foot * page.height]
+    for a in low:
+      if a.text != config.footer:
+        continue
+      height = a.bbox[3] - a.bbox[1]
+      near = [b for b in low if b.text == str(page.page) and abs(b.bbox[1] - a.bbox[1]) <= 2
+              and abs(b.bbox[3] - a.bbox[3]) <= 2 and 0 <= b.bbox[0] - a.bbox[2] <= height]
+      if near:
+        return a, min(near, key=lambda b: b.bbox[0])
   return None
 
 

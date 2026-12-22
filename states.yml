@@ -1,7 +1,7 @@
 # Every state's settings (spec.md §E5a), by its code; copier renders a state's entry into its state.yml.
 # Written for the states of data_ec_form20 by scripts/states_from_downloads.py (December 20), Maharashtra's
 # by hand (mahform20_old's). A state's elections: those its downloads have; a counting day (counted_on) is
-# added when known. flow: whether the repository has the flow (Maharashtra's and Karnataka's so far: the
+# added when known. flow: whether the repository has the flow (the
 # others are taken only as far as import/).
 
 an:
@@ -20,14 +20,16 @@ ap:
   name: Andhra Pradesh
   kind_of_place: state
   repository: orgpedia/ap-form20
+  profile: apform20-1
   doc_type: ap_form20
   id_prefix: APF20_
-  flow: false
+  portal: apform20
+  flow: true
   publisher: {}
   elections:
-    ae-2004: {topic: "Andhra Pradesh Assembly 2004"}
+    ae-2004: {topic: "Andhra Pradesh Assembly 2004", constituencies: 294}
     ge-2004: {topic: "Lok Sabha 2004"}
-    ae-2009: {topic: "Andhra Pradesh Assembly 2009"}
+    ae-2009: {topic: "Andhra Pradesh Assembly 2009", constituencies: 294}
     ge-2009: {topic: "Lok Sabha 2009"}
     ae-2019: {topic: "Andhra Pradesh Assembly 2019"}
     ge-2019: {topic: "Lok Sabha 2019"}
@@ -48,9 +50,13 @@ as:
   name: Assam
   kind_of_place: state
   repository: orgpedia/as-form20
+  profile: asform20-1
   doc_type: as_form20
   id_prefix: ASF20_
-  flow: false
+  portal: asform20
+  flow: true
+  footer_over_table: at_foot   # the Encore Forms' "Page 3", near the table's size, at the page's foot (spec.md §E7.6)
+  number_gap: 0.06             # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-2004: {topic: "Lok Sabha 2004"}
@@ -63,22 +69,24 @@ as:
     ab-2016: {topic: "Assam Assembly by-elections 2016"}
     ab-2017: {topic: "Assam Assembly by-elections 2017"}
     ge-2019: {topic: "Lok Sabha 2019"}
-    ge-2024: {topic: "Lok Sabha 2024"}
-    ae-2026: {topic: "Assam Assembly 2026"}
+    ge-2024: {topic: "Lok Sabha 2024", constituencies: 126}
+    ae-2026: {topic: "Assam Assembly 2026", constituencies: 126}
 
 br:
   name: Bihar
   kind_of_place: state
   repository: orgpedia/br-form20
+  profile: brform20-1
   doc_type: br_form20
   id_prefix: BRF20_
-  flow: false
+  portal: brform20
+  flow: true
   publisher: {}
   elections:
     ab-2013: {topic: "Bihar Assembly by-elections 2013"}
     ab-2014: {topic: "Bihar Assembly by-elections 2014"}
     ab-2019: {topic: "Bihar Assembly by-elections 2019"}
-    ge-2019: {topic: "Lok Sabha 2019"}
+    ge-2019: {topic: "Lok Sabha 2019", constituencies: 243}
     ae-2020: {topic: "Bihar Assembly 2020"}
     gb-2020: {topic: "Lok Sabha by-elections 2020"}
     ab-2021: {topic: "Bihar Assembly by-elections 2021"}
@@ -146,12 +154,16 @@ dl:
   name: Delhi
   kind_of_place: ut
   repository: orgpedia/dl-form20
+  profile: dlform20-1
   doc_type: dl_form20
   id_prefix: DLF20_
-  flow: false
+  portal: dlform20
+  flow: true
+  footer_over_table: at_foot   # the Encore Forms' "Page 3", near the table's size, at the page's foot (spec.md §E7.6)
+  number_gap: 0.06             # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
-    ae-2020: {topic: "Delhi Assembly 2020"}
+    ae-2020: {topic: "Delhi Assembly 2020", constituencies: 70}
     ge-2024: {topic: "Lok Sabha 2024"}
     ae-2025: {topic: "Delhi Assembly 2025"}
 
@@ -189,9 +201,13 @@ guj:
   name: Gujarat
   kind_of_place: state
   repository: orgpedia/guj-form20
+  profile: gujform20-1
   doc_type: guj_form20
   id_prefix: GUJF20_
-  flow: false
+  portal: gujform20
+  flow: true
+  footer_over_table: at_foot   # the Encore Forms' "Page 3", near the table's size, at the page's foot (spec.md §E7.6)
+  number_gap: 0.06             # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2002: {topic: "Gujarat Assembly 2002"}
@@ -213,7 +229,7 @@ guj:
     ge-2019: {topic: "Lok Sabha 2019"}
     ab-2020: {topic: "Gujarat Assembly by-elections 2020"}
     ab-2021: {topic: "Gujarat Assembly by-elections 2021"}
-    ae-2022: {topic: "Gujarat Assembly 2022"}
+    ae-2022: {topic: "Gujarat Assembly 2022", constituencies: 182}
     ab-2024: {topic: "Gujarat Assembly by-elections 2024"}
     ge-2024: {topic: "Lok Sabha 2024"}
     ab-2025: {topic: "Gujarat Assembly by-elections 2025"}
@@ -233,9 +249,13 @@ hr:
   name: Haryana
   kind_of_place: state
   repository: orgpedia/hr-form20
+  profile: hrform20-1
   doc_type: hr_form20
   id_prefix: HRF20_
-  flow: false
+  portal: hrform20
+  flow: true
+  footer_over_table: at_foot   # the Encore Forms' "Page 3", near the table's size, at the page's foot (spec.md §E7.6)
+  number_gap: 0.06             # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2009: {topic: "Haryana Assembly 2009"}
@@ -247,7 +267,7 @@ hr:
     ab-2020: {topic: "Haryana Assembly by-elections 2020"}
     ab-2021: {topic: "Haryana Assembly by-elections 2021"}
     ab-2022: {topic: "Haryana Assembly by-elections 2022"}
-    ae-2024: {topic: "Haryana Assembly 2024"}
+    ae-2024: {topic: "Haryana Assembly 2024", constituencies: 90}
     ab-2024: {topic: "Haryana Assembly by-elections 2024"}
     ge-2024: {topic: "Lok Sabha 2024"}
 
@@ -319,9 +339,13 @@ kl:
   name: Kerala
   kind_of_place: state
   repository: orgpedia/kl-form20
+  profile: klform20-1
   doc_type: kl_form20
   id_prefix: KLF20_
-  flow: false
+  portal: klform20
+  flow: true
+  footer_over_table: at_foot   # the Encore Forms' "Page 3", near the table's size, at the page's foot (spec.md §E7.6)
+  number_gap: 0.06             # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-2009: {topic: "Lok Sabha 2009"}
@@ -333,10 +357,10 @@ kl:
     ab-2018: {topic: "Kerala Assembly by-elections 2018"}
     ab-2019: {topic: "Kerala Assembly by-elections 2019"}
     ge-2019: {topic: "Lok Sabha 2019"}
-    ae-2021: {topic: "Kerala Assembly 2021"}
-    ge-2024: {topic: "Lok Sabha 2024"}
+    ae-2021: {topic: "Kerala Assembly 2021", constituencies: 140}
+    ge-2024: {topic: "Lok Sabha 2024", constituencies: 140}
     ab-2025: {topic: "Kerala Assembly by-elections 2025"}
-    ae-2026: {topic: "Kerala Assembly 2026"}
+    ae-2026: {topic: "Kerala Assembly 2026", constituencies: 140}
     gb-unknown: {topic: "Lok Sabha by-elections (year not known)"}
 
 ld:
@@ -389,9 +413,13 @@ ml:
   name: Meghalaya
   kind_of_place: state
   repository: orgpedia/ml-form20
+  profile: mlform20-1
   doc_type: ml_form20
   id_prefix: MLF20_
-  flow: false
+  portal: mlform20
+  flow: true
+  footer_over_table: at_foot   # the Encore Forms' "Page 3", near the table's size, at the page's foot (spec.md §E7.6)
+  number_gap: 0.06             # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-2004: {topic: "Lok Sabha 2004"}
@@ -406,17 +434,21 @@ ml:
     ab-2019: {topic: "Meghalaya Assembly by-elections 2019"}
     ge-2019: {topic: "Lok Sabha 2019"}
     ab-2021: {topic: "Meghalaya Assembly by-elections 2021"}
-    ae-2023: {topic: "Meghalaya Assembly 2023"}
+    ae-2023: {topic: "Meghalaya Assembly 2023", constituencies: 60}
     ab-2024: {topic: "Meghalaya Assembly by-elections 2024"}
-    ge-2024: {topic: "Lok Sabha 2024"}
+    ge-2024: {topic: "Lok Sabha 2024", constituencies: 60}
 
 mn:
   name: Manipur
   kind_of_place: state
   repository: orgpedia/mn-form20
+  profile: mnform20-1
   doc_type: mn_form20
   id_prefix: MNF20_
-  flow: false
+  portal: mnform20
+  flow: true
+  footer_over_table: at_foot   # the Encore Forms' "Page 3", near the table's size, at the page's foot (spec.md §E7.6)
+  number_gap: 0.06             # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2002: {topic: "Manipur Assembly 2002"}
@@ -429,8 +461,8 @@ mn:
     ae-2017: {topic: "Manipur Assembly 2017"}
     ge-2019: {topic: "Lok Sabha 2019"}
     ab-2020: {topic: "Manipur Assembly by-elections 2020"}
-    ae-2022: {topic: "Manipur Assembly 2022"}
-    ge-2024: {topic: "Lok Sabha 2024"}
+    ae-2022: {topic: "Manipur Assembly 2022", constituencies: 60}
+    ge-2024: {topic: "Lok Sabha 2024", constituencies: 60}
 
 mp:
   name: Madhya Pradesh
@@ -491,21 +523,23 @@ od:
   name: Odisha
   kind_of_place: state
   repository: orgpedia/od-form20
+  profile: odform20-1
   doc_type: od_form20
   id_prefix: ODF20_
-  flow: false
+  portal: odform20
+  flow: true
   publisher: {}
   elections:
     ae-2004: {topic: "Odisha Assembly 2004"}
     ge-2004: {topic: "Lok Sabha 2004"}
     ae-2009: {topic: "Odisha Assembly 2009"}
-    ge-2009: {topic: "Lok Sabha 2009"}
+    ge-2009: {topic: "Lok Sabha 2009", constituencies: 147}
     ab-2012: {topic: "Odisha Assembly by-elections 2012"}
-    ae-2014: {topic: "Odisha Assembly 2014"}
-    ge-2014: {topic: "Lok Sabha 2014"}
-    ae-2019: {topic: "Odisha Assembly 2019"}
+    ae-2014: {topic: "Odisha Assembly 2014", constituencies: 147}
+    ge-2014: {topic: "Lok Sabha 2014", constituencies: 147}
+    ae-2019: {topic: "Odisha Assembly 2019", constituencies: 147}
     ab-2019: {topic: "Odisha Assembly by-elections 2019"}
-    ge-2019: {topic: "Lok Sabha 2019"}
+    ge-2019: {topic: "Lok Sabha 2019", constituencies: 147}
     ab-2020: {topic: "Odisha Assembly by-elections 2020"}
     ab-2021: {topic: "Odisha Assembly by-elections 2021"}
     ab-2022: {topic: "Odisha Assembly by-elections 2022"}
@@ -518,17 +552,19 @@ pb:
   name: Punjab
   kind_of_place: state
   repository: orgpedia/pb-form20
+  profile: pbform20-1
   doc_type: pb_form20
   id_prefix: PBF20_
-  flow: false
+  portal: pbform20
+  flow: true
   publisher: {}
   elections:
-    ge-2009: {topic: "Lok Sabha 2009"}
-    ae-2012: {topic: "Punjab Assembly 2012"}
+    ge-2009: {topic: "Lok Sabha 2009", constituencies: 117}
+    ae-2012: {topic: "Punjab Assembly 2012", constituencies: 117}
     ab-2012: {topic: "Punjab Assembly by-elections 2012"}
     ab-2013: {topic: "Punjab Assembly by-elections 2013"}
     ab-2014: {topic: "Punjab Assembly by-elections 2014"}
-    ge-2014: {topic: "Lok Sabha 2014"}
+    ge-2014: {topic: "Lok Sabha 2014", constituencies: 117}
     ab-2015: {topic: "Punjab Assembly by-elections 2015"}
     ab-2016: {topic: "Punjab Assembly by-elections 2016"}
     ae-2017: {topic: "Punjab Assembly 2017"}
@@ -540,7 +576,7 @@ pb:
     gb-2022: {topic: "Lok Sabha by-elections 2022"}
     gb-2023: {topic: "Lok Sabha by-elections 2023"}
     ab-2024: {topic: "Punjab Assembly by-elections 2024"}
-    ge-2024: {topic: "Lok Sabha 2024"}
+    ge-2024: {topic: "Lok Sabha 2024", constituencies: 117}
     ab-2025: {topic: "Punjab Assembly by-elections 2025"}
 
 py:
@@ -655,15 +691,17 @@ tn:
   name: Tamil Nadu
   kind_of_place: state
   repository: orgpedia/tn-form20
+  profile: tnform20-1
   doc_type: tn_form20
   id_prefix: TNF20_
-  flow: false
+  portal: tnform20
+  flow: true
   publisher: {}
   elections:
     ge-2004: {topic: "Lok Sabha 2004"}
     ae-2006: {topic: "Tamil Nadu Assembly 2006"}
     ge-2009: {topic: "Lok Sabha 2009"}
-    ae-2011: {topic: "Tamil Nadu Assembly 2011"}
+    ae-2011: {topic: "Tamil Nadu Assembly 2011", constituencies: 234}
     ab-2011: {topic: "Tamil Nadu Assembly by-elections 2011"}
     ab-2012: {topic: "Tamil Nadu Assembly by-elections 2012"}
     ab-2013: {topic: "Tamil Nadu Assembly by-elections 2013"}

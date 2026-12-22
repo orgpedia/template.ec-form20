@@ -1,6 +1,6 @@
 # template.ec-form20: a State's Form 20 Repository from One Template
 
-**Version:** 0.7 (December 22, 2026: Karnataka's flow, the footer over the table, §E7.6; 0.6 every state's downloads taken as far as import/, §E16; 0.5 the lists of polling stations of Assembly 2024 laid out; 0.4 two domains below the state, form20 and pslists; 0.3 the infos beside the sources; 0.2 the template and its code built, §E15; 0.1 the first draft, from `mahform20` as it was built and run, December 8 to 18,
+**Version:** 0.8 (December 23, 2026: twelve more states' flows, §E14; 0.7 Karnataka's flow, the footer over the table, §E7.6; 0.6 every state's downloads taken as far as import/, §E16; 0.5 the lists of polling stations of Assembly 2024 laid out; 0.4 two domains below the state, form20 and pslists; 0.3 the infos beside the sources; 0.2 the template and its code built, §E15; 0.1 the first draft, from `mahform20` as it was built and run, December 8 to 18,
 now `mahform20_old`, and from `template.mahdept`, whose shape this template copies) · @Mukund
 
 **What it is:** the template every state's Form 20 repository is made from, with the code they share. A state's
@@ -392,7 +392,10 @@ The Forms the Election Commission's Encore system makes (mPDF) print a large "Pa
 vote table's last rows, so its words fall in the table's cells: "1 279" for 279 votes. A state with `footer_over_table: true`
 in `states.yml` has `f20_lines` for its `lines` step: docflow's `ruled_lines`, the footer's words (the word "Page" and
 the page's own number after it, both 1.25 times the page's median word height or more) left out, then put on a line of
-their own, which `pdftable_finder` takes out of the table (`furniture_patterns: ['^Page \d+$']`). A state without the
+their own, which `pdftable_finder` takes out of the table (`furniture_patterns: ['^Page \d+$']`). Where the table has few candidates its text is
+nearly the footer's size (Kerala, Assam, Gujarat, Haryana, Delhi, Manipur, Meghalaya: 7,200 of 10,743 pages), and size does
+not tell them apart: `footer_over_table: at_foot` also takes the two words, of one size and on one line, that end in the last
+6% of the page (`at_foot: 0.94`; every one of these Forms' footers ends at 95.6%). A state without the
 setting has the flow it had: nothing of Maharashtra's runs again.
 
 **A serial run into the station's number:** where the station's number has a letter and fills its column, the text layer
@@ -500,6 +503,13 @@ of §E10, in the order the person chooses. 6. A second state from the template.
 | `template.mahdept`'s paid answers by month, its GovDoc files by month | the answers by month for now (by election later, §E10 1), the GovDoc files by election |
 
 ## E14. Decisions
+
+#### 0.8 (December 23): twelve more states, their elections with text PDFs
+The person's decision: the elections whose Forms are text PDFs run next. Of the Encore system: Kerala (ae-2021, ae-2026,
+ge-2024), Assam (ge-2024, ae-2026), Gujarat (ae-2022), Meghalaya (ae-2023, ge-2024), Manipur (ae-2022, ge-2024), Haryana (ae-2024), Delhi
+(ae-2020), with `footer_over_table: at_foot` (§E7.6). In layouts of their own: Karnataka (ge-2009, ge-2014, ge-2019), Punjab (ae-2012,
+ge-2009, ge-2014, ge-2024), Odisha (ge-2009, ge-2014, ge-2019, ae-2014, ae-2019), Bihar (ge-2019), Tamil Nadu (ae-2011), Andhra
+Pradesh (ae-2004, ae-2009). Each with a profile of its own. Their `counted_on` and `record_date` are not set yet: a person's (import.md §I4).
 
 #### 0.7 (December 22): Karnataka's flow; the footer over the table
 Karnataka the second state with the flow, its Lok Sabha 2024 first (224 Forms, every page born-digital): `flow: true`, its
