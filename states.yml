@@ -302,6 +302,7 @@ kar:
   portal: karform20
   flow: true
   footer_over_table: true      # the Encore Forms' large "Page 3" over the table's last rows (spec.md §E7.6)
+  number_gap: 0.06             # a serial and "161A" beside it read as one word, "162161A", split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2008: {topic: "Karnataka Assembly 2008"}

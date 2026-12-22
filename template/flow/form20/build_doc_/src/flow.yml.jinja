@@ -21,7 +21,7 @@ flow:
   # text layer is left for the scan step (core:text_left), words in legacy fonts or invisible reported, not read.
   - name: text
     task: pdf_words
-    config: {languages: {{ s.languages | default(['eng']) | to_json }}, ocr: none}
+    config: {languages: {{ s.languages | default(['eng']) | to_json }}, ocr: none{% if s.number_gap | default(none) %}, number_gap: {{ s.number_gap }}{% endif %}}
   - name: layer_kind
     task: text_layer_kind
     config: {step: text}

@@ -395,6 +395,11 @@ the page's own number after it, both 1.25 times the page's median word height or
 their own, which `pdftable_finder` takes out of the table (`furniture_patterns: ['^Page \d+$']`). A state without the
 setting has the flow it had: nothing of Maharashtra's runs again.
 
+**A serial run into the station's number:** where the station's number has a letter and fills its column, the text layer
+gives the serial and it as one word, "162161A" (28 rows of Karnataka's Lok Sabha 2024): the row has no serial, and
+`f20_check` takes it for a total. `number_gap: 0.06` in `states.yml` is `pdf_words`' own setting: a number set apart from the
+rest of its word by that share of the word's height is a word of its own (these gaps are 0.12 or more).
+
 ## E8. Large files and Modal
 
 * **The release, in this order:** `make export` (GovDoc files to `export/`, links left), `make push_hf` (into `LFS/`
