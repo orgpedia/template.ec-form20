@@ -10,7 +10,7 @@ page's words by `taller`: never a name in the header or a number in a cell. Wher
 large as the footer (Kerala, Assam, Gujarat…), size does not tell them apart: with `at_foot` (0.94), the two words are the
 footer too when they end below that share of the page's height, of one size and on one line.
 
-`of_total`: the footer is "Page 3 of 12" (Odisha, Andhra Pradesh), its four words on one row, of any size and at any height;
+`of_total`: the footer may also be "Page 3 of 12" (Odisha, Andhra Pradesh, Karnataka before 2019), its four words on one row, of any size and at any height;
 no cell reads so. `overprint`: a word printed twice at one spot (a bold made by printing again; the cell then reads "4", "4")
 is in a line once, the second word left out of the lines (it stays among the page's words).
 """
@@ -31,7 +31,7 @@ class F20LinesConfig(RuledLinesConfig):
   footer: str = Field(default="Page", min_length=1)  # the footer's word, before the page's number
   taller: float = Field(default=1.25, gt=1)  # the footer's words are this many times the page's median word height
   at_foot: Optional[float] = Field(default=None, gt=0.5, lt=1)  # or they end below this share of the page's height
-  of_total: bool = False  # the footer is "Page 3 of 12"
+  of_total: bool = False  # the footer may also be "Page 3 of 12"
   overprint: bool = False  # a word printed again at the same spot is left out of the lines
 
   @model_serializer(mode="wrap")
@@ -87,8 +87,8 @@ def footer_words(page: Page, config: F20LinesConfig, without: set[str] = frozens
   words = [w for w in page.words if w.bbox and w.id not in without]
   if not words:
     return None
-  if config.of_total:
-    return _of_total(words, config.footer)
+  if config.of_total and (whole := _of_total(words, config.footer)):
+    return whole
   least = config.taller * median(w.bbox[3] - w.bbox[1] for w in words)
   tall = [w for w in words if w.bbox[3] - w.bbox[1] >= least]
   for a in tall:

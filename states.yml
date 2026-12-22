@@ -323,7 +323,7 @@ kar:
   id_prefix: KARF20_
   portal: karform20
   flow: true
-  footer_over_table: true      # the Encore Forms' large "Page 3" over the table's last rows (spec.md §E7.6)
+  footer_over_table: of_total  # "Page 3", large, or "Page 3 of 12" in the table; words printed twice (spec.md §E7.6)
   number_gap: 0.06             # a serial and "161A" beside it read as one word, "162161A", split (spec.md §E7.6)
   publisher: {}
   elections:
@@ -560,6 +560,7 @@ pb:
   id_prefix: PBF20_
   portal: pbform20
   flow: true
+  footer_over_table: of_total  # "Page 3 of 12" in the table; words printed twice at one spot (spec.md §E7.6)
   publisher: {}
   elections:
     ge-2009: {topic: "Lok Sabha 2009", constituencies: 117}

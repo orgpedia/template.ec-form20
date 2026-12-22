@@ -1,6 +1,6 @@
 # template.ec-form20: a State's Form 20 Repository from One Template
 
-**Version:** 0.9 (December 23, 2026: Odisha's, Andhra Pradesh's and Bihar's settings, §E7.6, §E7.7; 0.8 twelve more states' flows, §E14; 0.7 Karnataka's flow, the footer over the table, §E7.6; 0.6 every state's downloads taken as far as import/, §E16; 0.5 the lists of polling stations of Assembly 2024 laid out; 0.4 two domains below the state, form20 and pslists; 0.3 the infos beside the sources; 0.2 the template and its code built, §E15; 0.1 the first draft, from `mahform20` as it was built and run, December 8 to 18,
+**Version:** 0.9 (December 23, 2026: Odisha's, Andhra Pradesh's, Karnataka's, Punjab's and Bihar's settings, §E7.6, §E7.7; 0.8 twelve more states' flows, §E14; 0.7 Karnataka's flow, the footer over the table, §E7.6; 0.6 every state's downloads taken as far as import/, §E16; 0.5 the lists of polling stations of Assembly 2024 laid out; 0.4 two domains below the state, form20 and pslists; 0.3 the infos beside the sources; 0.2 the template and its code built, §E15; 0.1 the first draft, from `mahform20` as it was built and run, December 8 to 18,
 now `mahform20_old`, and from `template.mahdept`, whose shape this template copies) · @Mukund
 
 **What it is:** the template every state's Form 20 repository is made from, with the code they share. A state's
@@ -403,9 +403,9 @@ gives the serial and it as one word, "162161A" (28 rows of Karnataka's Lok Sabha
 `f20_check` takes it for a total. `number_gap: 0.06` in `states.yml` is `pdf_words`' own setting: a number set apart from the
 rest of its word by that share of the word's height is a word of its own (these gaps are 0.12 or more).
 
-**"Page 3 of 12", and words printed twice** (Odisha, Andhra Pradesh): `footer_over_table: of_total` takes the footer's four
-words, beside one another on one row, at any height and of any size. The same setting takes a word once that is printed twice at one
-spot (its box within a quarter of its height of the first's: some 23,000 words of 88 Forms, whose cells read "4", "4"): the
+**"Page 3 of 12", and words printed twice** (Odisha, Andhra Pradesh, Karnataka, Punjab): `footer_over_table: of_total` takes, besides
+the large "Page 3", the footer's four words, beside one another on one row, at any height and of any size. The same setting takes a word once that is printed twice at one
+spot (its box within a quarter of its height of the first's: some 23,000 words of Odisha's and Andhra Pradesh's Forms, 2,500 of Karnataka's, 2,000 of Punjab's, whose cells read "4", "4"): the
 second is in no line, and stays among the page's words.
 
 ### E7.7 The rules of a printed web page (`rules` in `states.yml`)
@@ -516,8 +516,8 @@ of §E10, in the order the person chooses. 6. A second state from the template.
 
 ## E14. Decisions
 
-#### 0.9 (December 23): Odisha, Andhra Pradesh, Bihar read again
-After the first run: `footer_over_table: of_total` for Odisha and Andhra Pradesh (§E7.6), `rules` for Bihar (§E7.7). The other states'
+#### 0.9 (December 23): Odisha, Andhra Pradesh, Karnataka, Punjab, Bihar read again
+After the first run: `footer_over_table: of_total` for Odisha, Andhra Pradesh, Karnataka (was `true`) and Punjab (§E7.6), `rules` for Bihar (§E7.7). The other states'
 flows and stamps are as they were.
 
 #### 0.8 (December 23): twelve more states, their elections with text PDFs
