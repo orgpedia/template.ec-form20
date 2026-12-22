@@ -1,8 +1,8 @@
 # Every state's settings (spec.md §E5a), by its code; copier renders a state's entry into its state.yml.
 # Written for the states of data_ec_form20 by scripts/states_from_downloads.py (December 20), Maharashtra's
 # by hand (mahform20_old's). A state's elections: those its downloads have; a counting day (counted_on) is
-# added when known. flow: whether the repository has the flow (only Maharashtra's so far: the others are
-# taken only as far as import/).
+# added when known. flow: whether the repository has the flow (Maharashtra's and Karnataka's so far: the
+# others are taken only as far as import/).
 
 an:
   name: Andaman and Nicobar Islands
@@ -296,9 +296,12 @@ kar:
   name: Karnataka
   kind_of_place: state
   repository: orgpedia/kar-form20
+  profile: karform20-1
   doc_type: kar_form20
   id_prefix: KARF20_
-  flow: false
+  portal: karform20
+  flow: true
+  footer_over_table: true      # the Encore Forms' large "Page 3" over the table's last rows (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2008: {topic: "Karnataka Assembly 2008"}
@@ -308,7 +311,7 @@ kar:
     ae-2018: {topic: "Karnataka Assembly 2018"}
     ge-2019: {topic: "Lok Sabha 2019"}
     ae-2023: {topic: "Karnataka Assembly 2023"}
-    ge-2024: {house: lok_sabha, body: Lok Sabha, topic: Lok Sabha 2024, delimitation: ka_2008,
+    ge-2024: {house: lok_sabha, body: Lok Sabha, topic: Lok Sabha 2024, counted_on: "2024-06-04", delimitation: ka_2008,
               constituencies: 224, publisher: ceo, names: [LokSabha2024, LS2024, ls2024, "2024-06"]}
 
 kl:

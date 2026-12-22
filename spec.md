@@ -1,6 +1,6 @@
 # template.ec-form20: a State's Form 20 Repository from One Template
 
-**Version:** 0.6 (December 20, 2026: every state's downloads taken as far as import/, §E16; 0.5 the lists of polling stations of Assembly 2024 laid out; 0.4 two domains below the state, form20 and pslists; 0.3 the infos beside the sources; 0.2 the template and its code built, §E15; 0.1 the first draft, from `mahform20` as it was built and run, December 8 to 18,
+**Version:** 0.7 (December 22, 2026: Karnataka's flow, the footer over the table, §E7.6; 0.6 every state's downloads taken as far as import/, §E16; 0.5 the lists of polling stations of Assembly 2024 laid out; 0.4 two domains below the state, form20 and pslists; 0.3 the infos beside the sources; 0.2 the template and its code built, §E15; 0.1 the first draft, from `mahform20` as it was built and run, December 8 to 18,
 now `mahform20_old`, and from `template.mahdept`, whose shape this template copies) · @Mukund
 
 **What it is:** the template every state's Form 20 repository is made from, with the code they share. A state's
@@ -386,6 +386,15 @@ left out) and raises:
 not add up; born-digital 1.6%, scanned 7.1% (Lok Sabha 2024's scans 11.3%, most of them phone photographs). 30 Forms
 have pages out of order.
 
+### E7.6 A footer over the table (`ecform20/lines.py`; version 1)
+
+The Forms the Election Commission's Encore system makes (mPDF) print a large "Page 3" at the foot of the page, over the
+vote table's last rows, so its words fall in the table's cells: "1 279" for 279 votes. A state with `footer_over_table: true`
+in `states.yml` has `f20_lines` for its `lines` step: docflow's `ruled_lines`, the footer's words (the word "Page" and
+the page's own number after it, both 1.25 times the page's median word height or more) left out, then put on a line of
+their own, which `pdftable_finder` takes out of the table (`furniture_patterns: ['^Page \d+$']`). A state without the
+setting has the flow it had: nothing of Maharashtra's runs again.
+
 ## E8. Large files and Modal
 
 * **The release, in this order:** `make export` (GovDoc files to `export/`, links left), `make push_hf` (into `LFS/`
@@ -486,6 +495,12 @@ of §E10, in the order the person chooses. 6. A second state from the template.
 | `template.mahdept`'s paid answers by month, its GovDoc files by month | the answers by month for now (by election later, §E10 1), the GovDoc files by election |
 
 ## E14. Decisions
+
+#### 0.7 (December 22): Karnataka's flow; the footer over the table
+Karnataka the second state with the flow, its Lok Sabha 2024 first (224 Forms, every page born-digital): `flow: true`, its
+profile `karform20-1` (Maharashtra's, with its own doc_type), `footer_over_table: true` (§E7.6). The person's one-time
+exception to import.md §I4's "`record_date` is set once": the 224 Forms' `record_date`, 2024-01-01 since the
+downloads were laid out with no counting day known (§E16), made the counting day, 2024-06-04; nothing was published yet.
 
 #### 0.6 (December 20): every state's downloads taken as far as import/ (§E16)
 The person's decisions: the template moves to `~/orgpedia/ec-form20/template.ec-form20`, every state's repository

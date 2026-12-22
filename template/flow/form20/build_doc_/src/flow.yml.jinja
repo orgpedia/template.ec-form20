@@ -29,13 +29,22 @@ flow:
   # Lines that stop at the table's rules, then each page's kind (from its words), then the table blocks (a table
   # running over pages is one block) and their cells. The three table steps share the settings (a YAML anchor).
   - name: lines
+{%- if s.footer_over_table | default(false) %}
+    # ruled_lines, with the large "Page 3" printed over the table's last rows on a line of its own (spec.md §E7.6)
+    task: f20_lines
+{%- else %}
     task: ruled_lines
+{%- endif %}
     config: {settings: &rules {vertical_strategy: lines, horizontal_strategy: lines}}
   - name: page_kind
     task: f20_page_kind
   - name: layout
     task: pdftable_finder
+{%- if s.footer_over_table | default(false) %}
+    config: {settings: *rules, furniture_patterns: ['^Page \d+$']}
+{%- else %}
     config: {settings: *rules}
+{%- endif %}
   - name: tables
     task: pdftable_cells
     config: {settings: *rules, header_rows: auto, data_rows: true}

@@ -6,6 +6,8 @@
 * `f20_check` (checker): the arithmetic of §F5.7 on the table blocks, as printed: `f20:row_sum`, `f20:column_sum`,
   `f20:no_vote_table`, and one `f20:rows_checked` (info) a file with the counts, which `python -m ecform20.report`
   adds up.
+* `f20_lines` (line builder, lines.py): `ruled_lines` with a page's printed footer kept out of the table's lines, for
+  the states whose Forms print it over the table (§E7.6).
 * `f20_scan_tables` (splitter, scan.py): a scanned page's vote table read by IndicOCR in strips of rows (§F6.2a).
 
 Loading this module also has docflow read IndicOCR's batch answers from the Modal Volume (volume.py).
@@ -243,6 +245,6 @@ def f20_check(file: GovFile, config: CheckConfig, ctx: Context) -> GovFile:
   return file
 
 
-from ecform20 import scan as _scan, volume as _volume  # noqa: E402,F401  (registers f20_scan_tables)
+from ecform20 import lines as _lines, scan as _scan, volume as _volume  # noqa: E402,F401  (registers f20_lines, f20_scan_tables)
 
 _volume.install()
