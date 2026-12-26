@@ -144,11 +144,13 @@ def pack_pdfs(st: State, form: str = "form20", kind: str = "pdfs") -> tuple[int,
 
 def pack_govdocs(st: State, task: str, form: str = "form20") -> tuple[int, int]:
   """export/<form>/<task>/'s GovDoc files into LFS/'s zips, a zip an election; a source with no status record in the
-  task's output/ (pruned) leaves its zip."""
+  task's output/ (pruned) leaves its zip; a Form still waiting for OCR, its scanned pages not read yet, stays out."""
   src = st.export_dir(task, form)
   files = {p.name: p for p in sorted(src.glob(f"*{GOVDOC}"))} if src.exists() else {}
   out = st.lfs / st.govdocs_rel(task, form)
-  known = {key_of(p.name[:-len(".status.json")]) for p in (st.task(task, form) / "output").glob("*.status.json")}
+  known = {key_of(p.name[:-len(".status.json")]) for p in (st.task(task, form) / "output").glob("*.status.json")
+           if '"status": "waiting"' not in p.read_text(encoding="utf-8")}
+  files = {n: p for n, p in files.items() if key_of(n) in known} if known else files
   if not files and not out.exists():
     return 0, 0
   out.mkdir(parents=True, exist_ok=True)

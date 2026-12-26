@@ -7,6 +7,7 @@
   files      file ids for docflow run --files                              make ocr
   jobs       build_doc_ in several docflow runs side by side               make flow JOBS=4
   report     the arithmetic by election                                    make report
+  csv        the votes as CSV files, csv/                                 make csv
   sample     review lists for Studio                                       make sample
   migrate    mahform20_old moved into mah-form20, once (spec §E11)
   relayout   a repository made before December 20 moved to the form20/pslists layout, once
@@ -20,7 +21,7 @@ import importlib
 import sys
 
 COMMANDS = {"list": "listing", "pull": "pull", "import": "importer", "push": "push", "files": "files",
-            "jobs": "jobs", "report": "report", "sample": "sample", "migrate": "migrate", "relayout": "relayout"}
+            "jobs": "jobs", "report": "report", "csv": "csvs", "sample": "sample", "migrate": "migrate", "relayout": "relayout"}
 
 
 def main(argv: list[str] | None = None) -> int:

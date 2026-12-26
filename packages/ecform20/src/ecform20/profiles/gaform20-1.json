@@ -1,0 +1,92 @@
+[
+  {
+    "doc_type": "ga_form20",
+    "version": "1",
+    "description": "Form 20, the final result sheet of an election in Goa: the votes of each candidate at each polling station of one constituency or Assembly segment",
+    "role_labels": [
+      "core:masthead",
+      "core:title",
+      "f20:election",
+      "f20:constituency",
+      "f20:pc",
+      "f20:electors_total",
+      "core:division",
+      "core:section_heading",
+      "core:signature_block",
+      "core:issue_date",
+      "f20:vote_table",
+      "f20:col_group",
+      "f20:col_serial",
+      "f20:col_station",
+      "f20:col_candidate",
+      "f20:col_nota",
+      "f20:col_valid",
+      "f20:col_rejected",
+      "f20:col_total",
+      "f20:col_tendered",
+      "f20:col_other",
+      "f20:col_repeat",
+      "f20:seat",
+      "f20:row_station",
+      "f20:row_page_total",
+      "f20:row_evm_total",
+      "f20:row_postal",
+      "f20:row_polled",
+      "f20:row_other",
+      "f20:votes"
+    ],
+    "entity_categories": [
+      "core:person",
+      "core:post",
+      "core:location",
+      "core:date",
+      "elec:constituency",
+      "elec:party"
+    ],
+    "relation_labels": [
+      "elec:party_of"
+    ],
+    "metadata": {
+      "election": {
+        "from": "f20:election",
+        "type": "text",
+        "required": true
+      },
+      "constituency_no": {
+        "from": "f20:constituency",
+        "type": "identifier",
+        "required": true
+      },
+      "constituency_id": {
+        "from": "elec:constituency",
+        "within": "core:masthead",
+        "type": "entity_id",
+        "required": true
+      },
+      "pc_no": {
+        "from": "f20:pc",
+        "type": "identifier"
+      },
+      "electors": {
+        "from": "f20:electors_total",
+        "type": "number"
+      },
+      "candidates": {
+        "from": "core:person",
+        "within": "f20:col_candidate",
+        "type": "text",
+        "many": true
+      },
+      "signed_on": {
+        "from": "core:issue_date",
+        "within": "core:signature_block",
+        "type": "date"
+      },
+      "signatory_post": {
+        "from": "core:post",
+        "within": "core:signature_block",
+        "type": "text"
+      }
+    }
+  }
+]

@@ -13,7 +13,9 @@ spread evenly over the strip or the table (`approximate` in the page's note); th
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from html.parser import HTMLParser
+from pathlib import Path
 from typing import Any, Optional
 
 import numpy as np
@@ -24,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from docflow.context import Context
 from docflow.task import Deferred, task
 from docflow.tasks import indic as ind
-from govdoc import Block, Cell, Document, GovFile, Issue, Line, Table, Word
+from govdoc import Block, Cell, Document, GovFile, Issue, Line, Table, Word, normalize_text
 
 from ecform20 import scangrid as sg
 from ecform20.arith import num, row_status
@@ -193,13 +195,25 @@ class _Reading:
 MIN_HEIGHT = 160  # pixels: IndicOCR's recognizer refuses a strip much thinner (a 2800 x 97 strip of one row, HTTP 400)
 
 
+@lru_cache(maxsize=4)
+def _refused(root: str) -> frozenset[str]:
+  task = Path(root).parent if Path(root).name == "src" else Path(root)
+  path = task / "refused.txt"
+  return frozenset(path.read_text(encoding="utf-8").split()) if path.exists() else frozenset()
+
+
 def _ask(ctx: Context, image: np.ndarray, max_tokens: int) -> tuple[dict[str, Any], str]:
   """IndicOCR's answer for an image and its key; a strip thinner than MIN_HEIGHT made that tall with white below it
-  (the rows stay where they were; a strip as tall or taller is sent as it is, so its answer is the one kept)."""
+  (the rows stay where they were; a strip as tall or taller is sent as it is, so its answer is the one kept). A strip
+  listed in the task's refused.txt (its key; one IndicOCR refused every time it was sent) has no rows: the page is
+  read without it, and its stations show as missing in the checks."""
   if image.shape[0] < MIN_HEIGHT:
     image = np.vstack([image, np.full((MIN_HEIGHT - image.shape[0], image.shape[1]), 255, image.dtype)])
   request, _ = ind.image_request(Image.fromarray(image), sg.DPI, max_tokens)
-  return ctx.call("indic", request), ctx.key("indic", request)
+  key = ctx.key("indic", request)
+  if key in _refused(str(ctx.root)):
+    return {"doc": {"blocks": []}}, key
+  return ctx.call("indic", request), key
 
 
 def read(ctx: Context, g: np.ndarray, t: int, cfg: ScanConfig) -> Optional[_Reading]:
@@ -265,6 +279,20 @@ def render(pdf: Any, n: int) -> np.ndarray:
   return np.asarray(pdf[n - 1].render(scale=sg.DPI / 72, grayscale=True).to_pil().convert("L"))
 
 
+PICTURED = 0.6  # of the page: pictures covering this much of it make it a scan, whatever text it has
+
+
+def pictured(page: Any) -> bool:
+  """Whether pictures cover most of a page (one, or several side by side): a scan."""
+  w, h = page.get_size()
+  area = 0.0
+  for o in page.get_objects(max_depth=2):
+    if o.type == pdfium.raw.FPDF_PAGEOBJ_IMAGE:
+      x0, y0, x1, y1 = o.get_bounds()
+      area += max(0.0, min(x1, w) - max(x0, 0.0)) * max(0.0, min(y1, h) - max(y0, 0.0))
+  return area >= PICTURED * w * h
+
+
 def _line_pages(file: GovFile) -> dict[str, int]:
   word_page = {w.id: p.page for p in file.pages for w in p.words}
   return {ln.id: word_page.get(ln.words[0], 0) for ln in file.lines}
@@ -288,7 +316,8 @@ def _build(ctx: Context, scan: sg.Scan, page: Any, sx: float, sy: float,
   cells: list[Cell] = []
   for r, (texts, boxes) in enumerate(rows):
     for c, (text, box) in enumerate(zip(texts, boxes)):
-      tokens = text.split()
+      # as GovDoc keeps text: IndicOCR writes ड़ as one character, NFC as two
+      tokens = [t for t in map(normalize_text, text.split()) if t]
       if not tokens:
         cells.append(Cell(id=f"r{r}c{c}", header=header))
         continue
@@ -345,8 +374,8 @@ def header_rows(doc: dict[str, Any], width: int, height: int) -> tuple[list, lis
 @task(name="f20_scan_tables", version=6, tool="splitter",
       writes=["pages", "lines", "blocks", "tables", "documents", "issues"], uses=["profiles"], reads_source=True)
 def f20_scan_tables(file: GovFile, config: ScanConfig, ctx: Context) -> GovFile:
-  """Every file's one document, after its scanned pages are read. The pages tagged `text_layer: bad` that have no
-  words (a scan; a page with a scanner's text is left, `f20:scan_skipped`; the words of this task's earlier reading
+  """Every file's one document, after its scanned pages are read. The pages tagged `text_layer: bad`, and those a
+  picture covers whatever the scanner's text on them (`pictured`; its words dropped, `f20:scan_text_dropped`; the words of this task's earlier reading
   are taken off and the page read again), each read in strips: the turn the grid's shape gives first, and turned
   round when that read badly (`flip_below`, `flip_unclear`). Words a cell (a cell's text split at spaces, its box
   shared out by length), a line a cell, a table block a page in the file's page order. Then the document, as
@@ -379,6 +408,23 @@ def f20_scan_tables(file: GovFile, config: ScanConfig, ctx: Context) -> GovFile:
                         message=f"page {n}: {message}", details=details))
 
   bad = {t.page for t in file.tags if t.name == "text_layer" and t.value == "bad" and t.page is not None}
+  # a scan with the scanner's own text: invisible, it is left unread by the text step but the page not tagged bad
+  # (core:text_unread); drawn over or under the picture, it is dropped here with what was built on it. Read as any scan
+  bad |= {n for n in ctx.pages() if n not in bad and n in pages and not pages[n].words and pictured(pdf[n - 1])}
+  over = {n for n in ctx.pages() if n in pages and pages[n].words and pages[n].run not in ours and pictured(pdf[n - 1])}
+  if over:
+    bad |= over
+    words_gone = {w.id for n in over for w in pages[n].words}
+    lines_gone = {ln.id for ln in file.lines if any(w in words_gone for w in ln.words)}
+    blocks_gone = {b.id for b in file.blocks if any(x in lines_gone for x in b.lines or [])}
+    gone = words_gone | lines_gone | blocks_gone
+    file.blocks = [b for b in file.blocks if b.id not in blocks_gone]
+    file.lines = [ln for ln in file.lines if ln.id not in lines_gone]
+    file.issues = [i for i in file.issues if i.target not in gone]
+    for n in sorted(over):
+      pages[n].words = []
+      pages[n].run = ctx.run_id
+      issue("f20:scan_text_dropped", "info", n, "a scan with a scanner's text; the text dropped, the picture read", {})
   for n in ctx.pages():
     if n not in bad:
       continue

@@ -30,7 +30,7 @@ TASK ?= form20/build_doc_
 tasks :=
 {%- endif %}
 
-.PHONY: help install dev upgrade update_from_copier list_all pull_hf import flow ocr explain export push_hf \
+.PHONY: csv help install dev upgrade update_from_copier list_all pull_hf import flow ocr explain export push_hf \
         clean_images report sample review issues validate check status
 
 help: import_help
@@ -47,6 +47,7 @@ help: import_help
 	$(info   ocr           the waiting strips' count and price; PAY=1 sends them to IndicOCR and waits [ELECTION= WAIT=8h])
 	$(info   explain       what make flow would run, per step)
 	$(info   export        the GovDoc files moved to export/ and linked; the status records; the issues)
+	$(info   csv           the votes as CSV files, csv/, a constituency a file: committed in git [ELECTION= FORCE=1])
 	$(info   push_hf       the sources, GovDoc files and paid answers into LFS/'s zips, then uploaded; then git commit)
 	$(info   clean_images  the strip images sent to IndicOCR and the Modal workspace, after push_hf and git commit)
 	$(info   report        the Forms' arithmetic by election (flow/form20/build_doc_/review/f20_rows.md))
@@ -94,6 +95,10 @@ flow ocr explain export report sample review issues validate:
 {%- else %}
 	@echo "$@: no flow in this repository yet (only import/: spec.md §E16)"
 {%- endif %}
+
+# the votes as CSV files, csv/ (spec.md §E7.10): committed, served from GitHub
+csv:
+	$(ecform20) csv $(ELECTION) $(if $(FORCE),--force)
 
 push_hf:
 	@test -n "$(HF_TOKEN)" || { echo "push_hf: HF_TOKEN is not set (.env)"; exit 1; }

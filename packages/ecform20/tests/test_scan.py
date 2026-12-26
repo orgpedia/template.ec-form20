@@ -149,3 +149,30 @@ def test_a_box_past_the_page_edge_is_kept_on_the_page():
   assert _clamp((-30.0, 3583.0, -1.2, 3723.0), 2550, 3300) == (0, 3299, 1, 3300)
   assert _clamp((10.0, 20.0, 40.0, 50.0), 2550, 3300) == (10, 20, 40, 50)
   assert _clamp((2540.0, 5.0, 2600.0, 9.0), 2550, 3300) == (2540, 5, 2550, 9)
+
+
+def test_a_word_is_kept_as_govdoc_keeps_text():
+  """IndicOCR writes ड़ as one character (U+095C); NFC, and so GovDoc, as two."""
+  from types import SimpleNamespace
+  from ecform20.scan import _build
+  n = iter(range(100))
+  ctx = SimpleNamespace(new_id=lambda k: f"r1.{k}{next(n)}", run_id="r1")
+  g = np.full((100, 200), 255, np.uint8)
+  scan = sg.Scan(width=200, height=100, turn=0, angle=0.0)
+  page = SimpleNamespace(width=g.shape[1], height=g.shape[0])
+  words, _, _ = _build(ctx, scan, page, 1.0, 1.0, [(["बरक" + chr(0x095C) + "े 12"], [(0.0, 0.0, 100.0, 20.0)])])
+  assert [w.text for w in words] == ["बरक" + chr(0x0921) + chr(0x093C) + "े", "12"]
+
+
+def test_a_strip_indicocr_refuses_has_no_rows_and_is_not_asked(tmp_path):
+  from types import SimpleNamespace
+  from ecform20.scan import _ask
+  (tmp_path / "src").mkdir()
+  (tmp_path / "refused.txt").write_text("k1\n")
+
+  def call(model, request):
+    raise AssertionError("asked")
+
+  ctx = SimpleNamespace(root=tmp_path / "src", key=lambda model, request: "k1", call=call)
+  ans, key = _ask(ctx, np.full((200, 300), 255, np.uint8), 100)
+  assert key == "k1" and table_rows(ans["doc"]) == []

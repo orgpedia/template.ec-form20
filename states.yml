@@ -32,6 +32,7 @@ ap:
     ge-2004: {topic: "Lok Sabha 2004"}
     ae-2009: {topic: "Andhra Pradesh Assembly 2009", constituencies: 294}
     ge-2009: {topic: "Lok Sabha 2009"}
+    ge-2014: {topic: "Lok Sabha 2014", constituencies: 175}
     ae-2019: {topic: "Andhra Pradesh Assembly 2019"}
     ge-2019: {topic: "Lok Sabha 2019"}
 
@@ -87,6 +88,7 @@ br:
   elections:
     ab-2013: {topic: "Bihar Assembly by-elections 2013"}
     ab-2014: {topic: "Bihar Assembly by-elections 2014"}
+    ge-2014: {topic: "Lok Sabha 2014", constituencies: 243}
     ab-2019: {topic: "Bihar Assembly by-elections 2019"}
     ge-2019: {topic: "Lok Sabha 2019", constituencies: 243}
     ae-2020: {topic: "Bihar Assembly 2020"}
@@ -102,9 +104,13 @@ cg:
   name: Chhattisgarh
   kind_of_place: state
   repository: orgpedia/cg-form20
+  profile: cgform20-1
   doc_type: cg_form20
   id_prefix: CGF20_
-  flow: false
+  portal: cgform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2008: {topic: "Chhattisgarh Assembly 2008"}
@@ -141,9 +147,13 @@ dd:
   name: Dadra and Nagar Haveli and Daman and Diu
   kind_of_place: ut
   repository: orgpedia/dd-form20
+  profile: ddform20-1
   doc_type: dd_form20
   id_prefix: DDF20_
-  flow: false
+  portal: ddform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-2004: {topic: "Lok Sabha 2004"}
@@ -165,6 +175,7 @@ dl:
   number_gap: 0.06             # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
+    ge-2014: {topic: "Lok Sabha 2014", constituencies: 70}
     ae-2020: {topic: "Delhi Assembly 2020", constituencies: 70}
     ge-2024: {topic: "Lok Sabha 2024"}
     ae-2025: {topic: "Delhi Assembly 2025"}
@@ -173,9 +184,13 @@ ga:
   name: Goa
   kind_of_place: state
   repository: orgpedia/ga-form20
+  profile: gaform20-1
   doc_type: ga_form20
   id_prefix: GAF20_
-  flow: false
+  portal: gaform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-1967: {topic: "Goa Assembly 1967"}
@@ -277,9 +292,13 @@ jh:
   name: Jharkhand
   kind_of_place: state
   repository: orgpedia/jh-form20
+  profile: jhform20-1
   doc_type: jh_form20
   id_prefix: JHF20_
-  flow: false
+  portal: jhform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2014: {topic: "Jharkhand Assembly 2014"}
@@ -296,9 +315,13 @@ jk:
   name: Jammu and Kashmir
   kind_of_place: ut
   repository: orgpedia/jk-form20
+  profile: jkform20-1
   doc_type: jk_form20
   id_prefix: JKF20_
-  flow: false
+  portal: jkform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-1998: {topic: "Lok Sabha 1998"}
@@ -369,9 +392,13 @@ ld:
   name: Lakshadweep
   kind_of_place: ut
   repository: orgpedia/ld-form20
+  profile: ldform20-1
   doc_type: ld_form20
   id_prefix: LDF20_
-  flow: false
+  portal: ldform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-2019: {topic: "Lok Sabha 2019"}
@@ -470,9 +497,13 @@ mp:
   name: Madhya Pradesh
   kind_of_place: state
   repository: orgpedia/mp-form20
+  profile: mpform20-1
   doc_type: mp_form20
   id_prefix: MPF20_
-  flow: false
+  portal: mpform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-2009: {topic: "Lok Sabha 2009"}
@@ -494,9 +525,13 @@ mz:
   name: Mizoram
   kind_of_place: state
   repository: orgpedia/mz-form20
+  profile: mzform20-1
   doc_type: mz_form20
   id_prefix: MZF20_
-  flow: false
+  portal: mzform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2003: {topic: "Mizoram Assembly 2003"}
@@ -587,9 +622,13 @@ py:
   name: Puducherry
   kind_of_place: ut
   repository: orgpedia/py-form20
+  profile: pyform20-1
   doc_type: py_form20
   id_prefix: PYF20_
-  flow: false
+  portal: pyform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-2004: {topic: "Lok Sabha 2004"}
@@ -610,9 +649,13 @@ rj:
   name: Rajasthan
   kind_of_place: state
   repository: orgpedia/rj-form20
+  profile: rjform20-1
   doc_type: rj_form20
   id_prefix: RJF20_
-  flow: false
+  portal: rjform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2003: {topic: "Rajasthan Assembly 2003"}
@@ -632,9 +675,13 @@ sk:
   name: Sikkim
   kind_of_place: state
   repository: orgpedia/sk-form20
+  profile: skform20-1
   doc_type: sk_form20
   id_prefix: SKF20_
-  flow: false
+  portal: skform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2009: {topic: "Sikkim Assembly 2009"}
@@ -654,9 +701,13 @@ tel:
   name: Telangana
   kind_of_place: state
   repository: orgpedia/tel-form20
+  profile: telform20-1
   doc_type: tel_form20
   id_prefix: TELF20_
-  flow: false
+  portal: telform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2004: {topic: "Telangana Assembly 2004"}
@@ -727,9 +778,13 @@ tr:
   name: Tripura
   kind_of_place: state
   repository: orgpedia/tr-form20
+  profile: trform20-1
   doc_type: tr_form20
   id_prefix: TRF20_
-  flow: false
+  portal: trform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-1999: {topic: "Lok Sabha 1999"}
@@ -758,9 +813,13 @@ uk:
   name: Uttarakhand
   kind_of_place: state
   repository: orgpedia/uk-form20
+  profile: ukform20-1
   doc_type: uk_form20
   id_prefix: UKF20_
-  flow: false
+  portal: ukform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2002: {topic: "Uttarakhand Assembly 2002"}
@@ -792,9 +851,13 @@ up:
   name: Uttar Pradesh
   kind_of_place: state
   repository: orgpedia/up-form20
+  profile: upform20-1
   doc_type: up_form20
   id_prefix: UPF20_
-  flow: false
+  portal: upform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ge-2024: {topic: "Lok Sabha 2024"}
@@ -803,9 +866,13 @@ wb:
   name: West Bengal
   kind_of_place: state
   repository: orgpedia/wb-form20
+  profile: wbform20-1
   doc_type: wb_form20
   id_prefix: WBF20_
-  flow: false
+  portal: wbform20
+  flow: true
+  footer_over_table: of_total   # the Encore Forms among them (spec.md §E7.6)
+  number_gap: 0.06              # a serial and "161A" beside it read as one word split (spec.md §E7.6)
   publisher: {}
   elections:
     ae-2016: {topic: "West Bengal Assembly 2016"}

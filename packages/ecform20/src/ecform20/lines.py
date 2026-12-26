@@ -57,8 +57,11 @@ def printed_again(page: Page) -> set[str]:
       continue
     near = (w.bbox[3] - w.bbox[1]) / 4
     boxes = seen.setdefault(w.text, [])
-    if any(max(abs(a - b) for a, b in zip(w.bbox, box)) <= near for box in boxes):
-      again.add(w.id)
+    x0, y0, x1, y1 = w.bbox
+    for a0, b0, a1, b1 in boxes:
+      if abs(x0 - a0) <= near and abs(y0 - b0) <= near and abs(x1 - a1) <= near and abs(y1 - b1) <= near:
+        again.add(w.id)
+        break
     else:
       boxes.append(w.bbox)
   return again

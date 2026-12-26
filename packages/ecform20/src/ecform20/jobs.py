@@ -29,6 +29,10 @@ def page_counts() -> dict[str, int]:
   """Each Form's pages, by its record key, from the import's measurements (import/infos/<state>/form20/<election>/pdfinfos.jsonl)."""
   from ecform20.state import find_root
   out = {}
+  if (listed_pages := os.environ.get("FORM20_PAGES")) and Path(listed_pages).exists():  # text_run's todo.tsv
+    for line in Path(listed_pages).read_text(encoding="utf-8").splitlines():
+      cells = line.split("\t")
+      out[cells[2]] = int(cells[3])
   for path in sorted((find_root() / "import" / "infos").glob("*/form20/*/pdfinfos.jsonl")):
     for line in path.read_text(encoding="utf-8").splitlines():
       if line.strip():
@@ -88,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     lst = folder / f"part-{n}.txt"
     lst.write_text("\n".join(ids) + "\n", encoding="utf-8")
     cmd = [*shlex.split(DOCFLOW), "run", o.flow, "--files", str(lst), "--progress", "on",
+           "--chunk-size", os.environ.get("DOCFLOW_CHUNK", "50"),
            *(["--stop-by", o.stop_by] if o.stop_by else [])]
     log = open(task / "logs" / f"info.{n}.log", "w", encoding="utf-8")
     print(f"jobs: job {n}: {len(ids)} Forms, {pages} pages ({lst.relative_to(task)}, logs/info.{n}.log)",

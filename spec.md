@@ -1,6 +1,6 @@
 # template.ec-form20: a State's Form 20 Repository from One Template
 
-**Version:** 0.9 (December 23, 2026: Odisha's, Andhra Pradesh's, Karnataka's, Punjab's and Bihar's settings, §E7.6, §E7.7; 0.8 twelve more states' flows, §E14; 0.7 Karnataka's flow, the footer over the table, §E7.6; 0.6 every state's downloads taken as far as import/, §E16; 0.5 the lists of polling stations of Assembly 2024 laid out; 0.4 two domains below the state, form20 and pslists; 0.3 the infos beside the sources; 0.2 the template and its code built, §E15; 0.1 the first draft, from `mahform20` as it was built and run, December 8 to 18,
+**Version:** 0.10 (December 26, 2026: scans with a scanner's text read, §E7.3; the three checks, §E7.8; Lok Sabha 2014 by booth, §E7.9; the votes as CSV files served from GitHub, §E7.10; what goes to git and what to the dataset, §E8; the flow for every state with Forms, §E17; 0.9 Odisha's, Andhra Pradesh's, Karnataka's, Punjab's and Bihar's settings, §E7.6, §E7.7; 0.8 twelve more states' flows, §E14; 0.7 Karnataka's flow, the footer over the table, §E7.6; 0.6 every state's downloads taken as far as import/, §E16; 0.5 the lists of polling stations of Assembly 2024 laid out; 0.4 two domains below the state, form20 and pslists; 0.3 the infos beside the sources; 0.2 the template and its code built, §E15; 0.1 the first draft, from `mahform20` as it was built and run, December 8 to 18,
 now `mahform20_old`, and from `template.mahdept`, whose shape this template copies) · @Mukund
 
 **What it is:** the template every state's Form 20 repository is made from, with the code they share. A state's
@@ -188,6 +188,7 @@ the large ones.
     infos/<state>/<form>/<election>/<kind>.jsonl   the import part's records, in git while within GitHub's
                                  limits; uploaded at each push_hf
     crawl/<form>/, logs/         not committed
+  csv/                           the votes as CSV files, 2014 on (§E7.10); committed: served from GitHub
   flow/<form>/<task>/            a task of a form; form20/build_doc_: each Form 20's GovDoc file, as printed (§E7)
       README.md, src/flow.yml (rendered by copier), src/expected/ (samples, committed)
       src/data/profiles/<profile>.json   the document profile, written by make import from ecform20/profiles/;
@@ -207,7 +208,7 @@ the large ones.
                                  committed; packed into LFS/ by make push_hf
 ```
 
-* **Committed:** the settings, the manifests, the edits, each task's links and status records, `batches.json`, the
+* **Committed:** the CSV files (`csv/`), the settings, the manifests, the edits, each task's links and status records, `batches.json`, the
   review files and samples, `uv.lock`. **Never:** the PDFs, the GovDoc files, the answers, `import/pdfs/`, `export/`,
   `LFS/`, `batches/`, `cache/`, `.env`, logs. `make check` refuses while a task's `output/` holds a GovDoc file of
   its own (not exported).
@@ -252,6 +253,7 @@ From `template.mahdept` §G4, the names kept so a person types the same in every
 | `make flow` `JOBS=` `STOP_BY=` | each task's `docflow run`, in `JOBS` runs side by side (`ecform20.jobs`, one process each), stopped at `STOP_BY`; paid requests only listed (`DOCFLOW_DEFER`), the Forms wait |
 | `make ocr` `ELECTION=` `PAY=1` `WAIT=` | the waiting Forms' strips sent to IndicOCR by batch (`docflow run --batches`); without `PAY=1` the count and price, nothing sent; waits up to `WAIT` (default 8h, through every round, §E7.4) |
 | `make export` | each task's `docflow export`: its GovDoc files moved to `export/<task>/` and linked; the status records; the issues |
+| `make csv` `ELECTION=` `FORCE=1` | the votes as CSV files, `csv/` (§E7.10); an election made again only when a GovDoc file of it is newer |
 | `make push_hf` | refuses while an `output/` holds a GovDoc file of its own, and for a trial; `ecform20 push`: `import/pdfs/` and `export/` into `LFS/` (the sources and the GovDoc files a zip an election, made again when one of its files changed; each paid answer once, into its month's zip), the files lists and indexes from the zips; then uploaded a folder a commit (sources, infos, crawl, GovDoc files, answers), each index with its zips; then the hfinfos from the index. Must succeed before `git commit` |
 | `make publish` | `push_hf`, then archive.org, then the Wayback Machine (mahform20_old §F4.5) |
 | `make clean_images` | after a commit: `flow/*/batches/` (the strip images sent to IndicOCR) and the task's workspace on the OCR workspace API (`docflow batch --delete`); refused while a batch is open or a Form waits |
@@ -292,7 +294,7 @@ From `template.mahdept` §G4, the names kept so a person types the same in every
   a line builder, and before a builder docflow sets its whole layer aside (a table builder's: every block's cells, a
   partly scanned Form's text pages' too); before a splitter, only the documents. So it takes `one_document`'s place,
   writes `pages`, `lines`, `blocks`, `tables`, `documents` and `issues`, reads only the pages tagged `bad` that have
-  no words, and on a run again takes off its own earlier words, lines, blocks and issues first (docflow leaves a
+  no words and those a picture covers (§E7.3), and on a run again takes off its own earlier words, lines, blocks and issues first (docflow leaves a
   step's lines and words in place when it runs again).
 * **`check` is last:** a checker applies where the step before it applies, and `scan_split` applies to every file.
 
@@ -340,7 +342,18 @@ From `template.mahdept` §G4, the names kept so a person types the same in every
     the page as printed, clipped to the page; a line a cell; a table block a page, in page order; the page's `run` this
     run's. Then the file's one document, every block in flow.
 11. **Issues:** `f20:scan_no_rows` (no table of rules: blank, a signature page), `f20:scan_loop`, `f20:scan_cut` (a
-    strip cut off even in halves), `f20:scan_skipped` (a page with a scanner's text: not read here).
+    strip cut off even in halves), `f20:scan_text_dropped` (a scanner's text taken off a page, below).
+12. **A scan with a scanner's text** (December 26; before, `f20:scan_skipped` or left unread): a page is a scan when
+    pictures cover 0.6 of it or more (`pictured`), whatever text it has. Text drawn invisible the text step leaves
+    unread, and tags the page `text_layer: good` all the same: read here too. Text drawn over or under the picture is
+    dropped, with the lines, table blocks and issues made from it, and the picture read. The version stays 6: only
+    such pages read otherwise than before, and those read before are named and run again (`--force scan_split`):
+    West Bengal's 12 and Maharashtra's 178 Forms of 2014 and later (§E17).
+13. **A word as GovDoc keeps text:** IndicOCR writes ड़ as one character, NFC as two; each word is normalized first (34
+    Forms of Madhya Pradesh had failed on it).
+14. **A strip IndicOCR refuses** each time it is sent (HTTP 400; 12 strips of 9 of Madhya Pradesh's Forms) is named by
+    its key in the task's `refused.txt`: read as having no rows and not sent again. Its stations show as missing in the
+    checks. Committed with the task.
 
 ### E7.4 Batches and rounds
 
@@ -355,6 +368,8 @@ From `template.mahdept` §G4, the names kept so a person types the same in every
   later version of the step or a pull on a fresh clone sends nothing already sent. A change to how the strips are cut
   (`scangrid.py`) makes new images: frozen once a state's run starts. **On one machine:** another machine's libraries
   (pdfium, OpenCV, zlib) give other PNG bytes for the same pixels, so the OCR of a state runs on one machine.
+* **Several states at once on one machine:** `DOCFLOW_WORKSPACE` names a run's image workspace; a repository not in git
+  would otherwise share one with its neighbours.
 * **Maharashtra's run** (December 12 to 14): $8.43 in 23 batches through the flow, about $0.19 in trials outside it;
   13,871 strips in the first round, then 1,559, 420, 377, 84, 74 and 15 in small batches.
 
@@ -415,10 +430,70 @@ page 2 on a whole page came out as one cell. `rules` adds settings to the three 
 for the Forms printed so small that two rows were snapped into one. The Forms whose right-hand columns are cut off by the
 paper's edge (candidates past the 20th, the totals) stay as they are: the PDF has no more.
 
+### E7.8 Three checks of a Form (`ecform20/checks.py`; `python -m ecform20.checks`)
+
+Made from the GovDoc files, no PDF read again, for the elections of 2014 and later (`SINCE`; the person's decision, December 23), for
+the site (`site.openboothdata`, `make checks`):
+
+| Check | Passes when |
+|---|---|
+| `rows` | in each station's row the candidates add up to the printed valid votes |
+| `totals` | each candidate's stations add up to the Form's own printed total (the machine votes, before the postal ones) |
+| `official` | each candidate's stations add up to the Election Commission's machine votes in that constituency (`orgpedia/ec-stats`, `export/elections/`) |
+
+Each is `pass`, `fail`, or `cannot` with why (no total column, no table, votes by round of counting…); a failure has its likeliest
+`cause` (a misread number, columns shifted, stations missing, another constituency's file…). Written to the task's
+`review/f20_checks.tsv`, a line a Form, and `f20_checks.jsonl`, the failures' rows and candidates. The codes and causes are in the
+module's docstring. In 2014 Telangana's constituencies are under Andhra Pradesh in ec-stats.
+
+### E7.9 Lok Sabha 2014, booth by booth (`ecform20/booths.py`; `python -m ecform20.booths`)
+
+Every candidate's votes at every station read, with the station's place on the map: `stations/<state>.csv.gz`, `votes/<state>.csv.gz`, and
+`summary.tsv`, a line a constituency: `pass`; `near`, within 1% of the official votes; `fail`; `cannot`.
+
+* **Votes** from the GovDoc files; Jharkhand's web pages and Jammu and Kashmir's spreadsheets; Uttar Pradesh from Raphael Susewind's
+  `uploksabha2014.csv` (independents together). A file of a whole seat, or a whole state, is cut where the serials start
+  again, and a piece taken as a constituency only when its votes are within 1% of one's official votes. A constituency
+  given twice (its own scan, and in its seat's file) keeps the better reading.
+* **Places** from Susewind's `mapping-indias-elections`, joined by constituency and booth number. Where the text step left a Form's number
+  column out (Uttarakhand: names in an old Hindi font), the number is taken from the PDF's own lines.
+* **State on December 24:** 639,731 stations verified (pass or near) of 927,553, 612,669 of them placed.
+* **Not published:** the places are CC BY-NC-SA 4.0 and Uttar Pradesh's votes ODbL, the site CC BY 4.0. A person's decision, before any of it
+  goes on the dataset or the site.
+
+### E7.10 The votes as CSV files (`ecform20/csvs.py`; `make csv`)
+
+The person's decision, December 26: the data also as CSV, served from GitHub. Each state's repository has its own, `csv/`, in git (one writer a
+state, §E1); read by anyone at `https://raw.githubusercontent.com/orgpedia/<state>-form20/main/csv/…` once the repository is public.
+
+| File | A line |
+|---|---|
+| `csv/index.csv` | an election: constituencies, stations, how many `pass`, `near`, `fail`, `cannot` |
+| `csv/<election>/summary.csv` | a constituency: stations, `check` and why, our votes and the official ones, the source's URL |
+| `csv/<election>/<state>.<election>.<unit>.csv` | a polling station: its number, as printed, its page; a column a candidate, `NAME (PARTY)`; `valid_votes`, `adds_up`, `check` |
+| `csv/<election>/<state>.<election>.votes.csv.gz` | a station and candidate: the whole election in one file |
+
+* **Every Form read is written, right or wrong, and says which:** `check` is the constituency's against the Election Commission's machine votes (`near`: within 1%),
+  `adds_up` the station's own arithmetic. A candidate's name and party are the Commission's where the votes tell which one a column is, else as printed.
+* **From 2014 on,** with the reading of `checks.py` and the cutting of whole seats and states into constituencies of `booths.py`. Jharkhand's and Jammu and
+  Kashmir's Lok Sabha 2014 from their web pages and spreadsheets. Not here: places on the map and Uttar Pradesh's 2014, for their licences (§E7.9).
+* **Not in them yet:** NOTA where it is printed after the total, rejected and tendered votes, the postal votes. A Form still waiting for OCR is left out.
+* **Size:** some 250 MB in all states on December 26, no file over 5 MB; a file is written only when it changes.
+
 ## E8. Large files and Modal
 
+* **What goes where** (the person's decision, December 26):
+
+| | On GitHub | On the dataset (`Orgpedia/ec-form20`) |
+|---|---|---|
+| `template.ec-form20` | the code, this spec, `states.yml` | nothing |
+| each `<state>-form20` | the settings, manifests, infos, status records, `batches.json`, review files, the CSV files | the source PDFs, the GovDoc files, IndicOCR's paid answers, a copy of the infos |
+| neither | `.env`, logs, caches, strip images; the booth places and results of §E7.9 | the same |
+
+* **Only what is read:** an election's zips hold the Forms read so far and grow with the next push; a Form waiting for OCR stays out of the GovDoc files' (`pack_govdocs`).
+
 * **The release, in this order:** `make export` (GovDoc files to `export/`, links left), `make push_hf` (into `LFS/`
-  and up), `git commit`. git never names a file the dataset lacks.
+  and up), `make csv`, `git commit`. git never names a file the dataset lacks.
 * **IndicOCR's images and answers go through the Modal Volume:** docflow's batch code puts the images into the
   `ocr-workspaces` Volume in blocks of 500, one commit each; `ecform20/volume.py`, loaded with the tasks, has docflow
   read a batch's `output.jsonl` and `errors.jsonl` from the Volume (`/<workspace>/batches/<batch id>/`) instead of
@@ -451,7 +526,7 @@ paper's edge (candidates past the 20th, the totals) stay as they are: the PDF ha
    (Lok Sabha 2014, 78: a `Tot` row a page and a `Com`, cumulative; Lok Sabha 2024, 262: the column cut off in the
    scan) reported once when 80% or more of its rows fail even so, and checked through its totals rows instead. On such
    a Form some rows add up by chance: the row check alone can be fooled.
-4. **ECI's totals:** each candidate's EVM votes in each Assembly segment (ECI's "Details of Assembly Segment of PC";
+4. **ECI's totals** (done as a check, from ec-stats, §E7.8; the fixing of single cells still open): each candidate's EVM votes in each Assembly segment (ECI's "Details of Assembly Segment of PC";
    for Assembly elections, the results by constituency) check every column of a Form exactly, find rows missing or
    read twice, and fix a single misread cell for certain (its row and its column off by the same number); how they
    come in (as sources read into GovDoc files, or otherwise) is to be decided.
@@ -466,9 +541,17 @@ paper's edge (candidates past the 20th, the totals) stay as they are: the PDF ha
 7. **Fewer rounds for the next states:** a strip's rows sized by the text it will hold (a page of 45 columns gets fewer
    rows a strip than one of 15), so answers are seldom cut off; the way up settled before sending (Tesseract reading
    which way a few serial cells' digits run); the header in the first round.
-8. **Pages with a scanner's text** (`f20:scan_skipped`): not read; how many, from the issues.
+8. **Pages with a scanner's text:** done December 26 (§E7.3, 12).
 9. **The steps of the plan not built** (`mahform20_old/SPEC.md` §F6.2: roles, names, constituency links, metadata; the
    repairs task, the JSON results, the tables), in this template when a second state needs them.
+
+10. **Text PDFs whose numbers are in a font not read** (`core:text_unread` on a page no picture covers): Rajasthan's Lok
+   Sabha 2014 (20 Forms), Uttar Pradesh's 2024 (2), a few of Maharashtra's. To be read by OCR, or the font's table made.
+11. **The first row after a page break** dropped or run into the row before (22 of Karnataka's Forms, nearly all Assembly 2018).
+12. **Files under the wrong constituency:** `kar.ge-2019.ac207` has 216's votes, `kar.ge-2014.ac67` 74's, `kar.ge-2014.ac8` 10's: to be
+   renamed by a person (`record_keys.yml`).
+13. **Tables not found:** Forms read with `f20:no_vote_table` that are text PDFs: Kerala's Lok Sabha 2014 and 2019 by the row check's
+   rules (253 Forms; `checks.py` reads them), Manipur's (120), a few elsewhere.
 
 ## E11. Moving `mahform20_old` into `mah-form20`
 
@@ -515,6 +598,13 @@ of §E10, in the order the person chooses. 6. A second state from the template.
 | `template.mahdept`'s paid answers by month, its GovDoc files by month | the answers by month for now (by election later, §E10 1), the GovDoc files by election |
 
 ## E14. Decisions
+
+#### 0.10 (December 26): the flow for every state with Forms; hidden text; the checks
+Sixteen more states with `flow: true` (Chhattisgarh, Daman and Diu, Goa, Jharkhand, Jammu and Kashmir, Lakshadweep, Madhya Pradesh, Mizoram,
+Puducherry, Rajasthan, Sikkim, Telangana, Tripura, Uttarakhand, Uttar Pradesh, West Bengal), all with `footer_over_table: of_total` and `number_gap`,
+their flows as run since December 23. `ge-2014` added to Bihar, Andhra Pradesh and Delhi, downloaded December 24 from the publishers' sites.
+The person's decisions: the checks, and the work, for 2014 and later only; every text PDF first; of the scans, for the budget, every Lok
+Sabha one and then the Assemblies after 2020, the others later; the work checked in to git and to the dataset as it is read (§E8); the votes as CSV files in git (§E7.10).
 
 #### 0.9 (December 23): Odisha, Andhra Pradesh, Karnataka, Punjab, Bihar read again
 After the first run: `footer_over_table: of_total` for Odisha, Andhra Pradesh, Karnataka (was `true`) and Punjab (§E7.6), `rules` for Bihar (§E7.7). The other states'
@@ -666,3 +756,30 @@ run again changing nothing but what changed:
   GB) are cloned on the Mac, where reading them is quick: `scripts/take_all_downloads.sh`, which also takes each
   file's SHA-1.
 
+## E17. The runs of December 23 to 26
+
+**Where:** `~/orgpedia/ec-form20/text_run/`, a folder beside the states' repositories and in none of them: a snapshot of the code
+(`code/`), its environment, and the scripts that run every state's flow with it, a Form added to those a repository has. The
+changes made there for speed (a GovDoc file kept in memory through its steps and written once, `DOCFLOW_SAVES=once`; fonts read only when used) are
+docflow's and unipdf's, on the branch `form20-speed` of each, not released yet: a state's `pyproject.toml` still pins v0.7.21, whose task
+versions and results are the same.
+
+| Script | What it ran |
+|---|---|
+| `run.sh` | every text PDF, all years: 9,467 Forms (December 23) |
+| `ls2014.sh` | Lok Sabha 2014, text and scans; the engine of the two below (`LISTS=`, `TEXT_FIRST=1`, `STATES=8`) |
+| `rest2014.sh` | the last 379 text PDFs of 2014 and later (December 24) |
+| `finish.sh` | the scans, in the person's order: Lok Sabha 2014, 2019, 2024 and its by-elections, then the Assemblies of 2026 back to 2021; `BUDGET=` dollars stops the sending. The lists are in `plan/`; `mah_unread.sh` does Maharashtra's part |
+| `checkin.sh` | `status`: a line a state, read here, on the dataset, on GitHub; `code`: this repository, and the branches above; `data`: each state's `make pdfinfo export report push_hf csv`, then its commit and push. Beside a run: a state being read is left for the next time |
+
+**Paid so far:** IndicOCR $7.65 for Lok Sabha 2014 (5,533 pages). **Being read from December 26:**
+
+| | Forms | Pages | About |
+|---|---:|---:|---:|
+| Lok Sabha, 2014 on (102 of Maharashtra's among them) | 2,265 | 36,247 | $50 |
+| Assemblies 2021 to 2026 (19 of Maharashtra's among them) | 2,062 | 25,860 | $36 |
+| Left for later (`plan/later.tsv`): Assemblies 2014 to 2020, Assembly by-elections | 1,801 | 22,362 | $31 |
+
+Maharashtra's 57 Assembly Forms of 2014 and 2019 with a scanner's text (760 pages) wait too.
+
+**No source** for Lok Sabha 2014 in West Bengal, Himachal Pradesh and Arunachal Pradesh; Nagaland's and Tripura's have an address, not yet downloaded.
