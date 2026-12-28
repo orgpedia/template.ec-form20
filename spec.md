@@ -912,7 +912,7 @@ Maharashtra's 57 Assembly Forms of 2014 and 2019 with a scanner's text (760 page
 | – `failed` | 6 |
 
 **The votes, 2014 on** (`csv/index.csv` of the 30 states): 11,557 constituencies and 2,723,568 stations; 8,479 constituencies `pass`, 977 `near`, 1,333 `fail`, 768 `cannot`;
-2,320,914 stations verified. New on December 28: Jammu and Kashmir's Lok Sabha 2014, 71 constituencies and 7,817 stations (66 `pass`, 5 `near`), left out before because `xlrd` was not installed. **On GitHub:** this repository, public since December 28, and the site as of December 22; and Kerala's repository, the first of the states' (below). **On the dataset:** Kerala's, 75 files, 153 MB.
+2,320,914 stations verified. New on December 28: Jammu and Kashmir's Lok Sabha 2014, 71 constituencies and 7,817 stations (66 `pass`, 5 `near`), left out before because `xlrd` was not installed. **On GitHub:** this repository, public since December 28, and the site as of December 22; and the repositories of Kerala and Andhra Pradesh, the first of the states' (below). **On the dataset:** Kerala's (153 MB) and Andhra Pradesh's (about 1.7 GB).
 
 **The scans** stopped on the night of December 26 to 27, when Modal disabled the OCR's workspace:
 
@@ -983,7 +983,8 @@ Decided by the person on December 28. The repositories are then: `<state>-form20
 
 **Before each commit** the files to be committed are searched for keys, tokens and passwords; the old commits of the 14 state folders that had any, and of this repository, were searched on December 28: none.
 
-**Done on December 28:** this repository public; Kerala checked in whole (977 Forms, 712 CSV files), then compared from outside: a fresh clone is the same commit, and the 75 files on the dataset have the same content as here.
+**Done on December 28:** this repository public; Kerala checked in whole (977 Forms, 712 CSV files), then compared from outside: a fresh clone is the same commit, and the 75 files on the dataset have the same content as here. Then Andhra Pradesh (911 Forms read, 305 CSV files).
+**The PDFs of Forms waiting for OCR go to the dataset too** (§E8): Andhra Pradesh's 66, the 25 of Lok Sabha 2024 among them, are there; their GovDoc files follow once they are read.
 
 **Next, in this order:** (1) Andhra Pradesh's Lok Sabha 2024 read by OCR, when Modal is back; (2) docflow's and unipdf's branches merged by the person and tagged, `doc_tag` raised, this repository tagged `v0.1.0`, and a fresh clone of a state installed (§E6); (3) the other
 states and the site, each when the person says so. OCR goes on when Modal is back (from December 31).
