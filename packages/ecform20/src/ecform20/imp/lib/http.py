@@ -14,12 +14,16 @@ that fails is an answer with its error, and the run goes on.
 
 from __future__ import annotations
 
+import atexit
 import base64
 import random
 import re
+import tempfile
 import time
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import certifi
 import requests
 
 FETCH_JS = """async (url) => {
@@ -48,10 +52,21 @@ def drive_url(url: str) -> str:
     return f"https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t" if fid else url
 
 
+def certificates() -> str:
+    """certifi's roots, and more_certificates.pem's links to them, in one file: every site is still verified."""
+    both = Path(certifi.where()).read_bytes() + b"\n" + Path(__file__).with_name("more_certificates.pem").read_bytes()
+    with tempfile.NamedTemporaryFile(prefix="ecform20-", suffix=".pem", delete=False) as fh:
+        fh.write(both)
+    atexit.register(Path(fh.name).unlink, missing_ok=True)
+    return fh.name
+
+
 class Fetcher:
     def __init__(self, settings, session: requests.Session | None = None, sleep=time.sleep):
         self.settings = settings
         self.session = session or requests.Session()
+        if session is None:
+            self.session.verify = certificates()
         self.session.headers.update({"User-Agent": settings.user_agent})
         self.sleep = sleep
         self._pw = self._browser = self._page = None

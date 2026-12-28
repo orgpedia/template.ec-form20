@@ -137,3 +137,14 @@ def test_one_file_given_for_two_constituencies_is_not_read_twice(repo):
   assert same == {"tn.ae-2026.ac7.form20": "tn.ae-2021.ac1.form20"}
   add.results(st, task, lines, same)
   assert lines[0]["status"] == "same file" and "ac1.form20" in lines[0]["why"]
+
+
+def test_a_site_is_verified_with_the_links_to_the_known_roots(tmp_path):
+  import ssl
+
+  from ecform20.imp.lib import http
+  bundle = http.certificates()
+  text = open(bundle, encoding="utf-8").read()
+  assert text.count("BEGIN CERTIFICATE") > 100
+  ctx = ssl.create_default_context(cafile=bundle)
+  assert any("Root YR" in str(c["subject"]) for c in ctx.get_ca_certs())

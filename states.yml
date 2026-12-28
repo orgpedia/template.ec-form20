@@ -35,6 +35,7 @@ ap:
     ge-2014: {topic: "Lok Sabha 2014", constituencies: 175}
     ae-2019: {topic: "Andhra Pradesh Assembly 2019"}
     ge-2019: {topic: "Lok Sabha 2019"}
+    ge-2024: {topic: "Lok Sabha 2024", constituencies: 175, counted_on: "2024-06-04"}
 
 ar:
   name: Arunachal Pradesh

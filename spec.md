@@ -861,6 +861,9 @@ Both use `text_run/`'s environment until a state's own can be made (§E18). An e
 `manifest.csv` and `added.tsv`, not `files/`. Two clashes were found and closed: `take_downloads`, run again, keeps the lines `make add` put in the manifests and `record_keys.yml`; and `make add` stops if a `docflow run`
 is going on, or the state is being checked in, since they write the same `import/pdfs.txt`. An election before 2014 gets its CSVs only when named, as `make add` does; the official figures it is checked with begin in 2014.
 
+**The first real use** (December 28): Andhra Pradesh's Lok Sabha 2024, `ap-form20/import/fetch/ge-2024/`. The page has 25 PDFs, one a parliamentary constituency with its seven Assembly segments: all fetched and taken in (1,983 pages). Pages in most of them are scans, so all 25 wait for OCR: 3,884 strips, about $1.60. Nothing was sent, and there is no CSV yet. Whether the segments come apart as they did in Tripura's Lok Sabha 2019 is seen after OCR.
+The site's certificate is signed under Let's Encrypt's new root, which `certifi` here does not have: the downloader now also knows the root's link to the old one (`imp/lib/more_certificates.pem`). Sites are always verified.
+
 ## E17. The runs of December 23 to 26
 
 **Where:** `~/orgpedia/ec-form20/text_run/`, a folder beside the states' repositories and in none of them: a snapshot of the code
@@ -909,7 +912,7 @@ Maharashtra's 57 Assembly Forms of 2014 and 2019 with a scanner's text (760 page
 | – `failed` | 6 |
 
 **The votes, 2014 on** (`csv/index.csv` of the 30 states): 11,557 constituencies and 2,723,568 stations; 8,479 constituencies `pass`, 977 `near`, 1,333 `fail`, 768 `cannot`;
-2,320,914 stations verified. New on December 28: Jammu and Kashmir's Lok Sabha 2014, 71 constituencies and 7,817 stations (66 `pass`, 5 `near`), left out before because `xlrd` was not installed. **On GitHub:** this repository, public since December 28, and the site as of December 22; Kerala's repository is the first of the states' (below). **On the dataset:** before Kerala, no state's files.
+2,320,914 stations verified. New on December 28: Jammu and Kashmir's Lok Sabha 2014, 71 constituencies and 7,817 stations (66 `pass`, 5 `near`), left out before because `xlrd` was not installed. **On GitHub:** this repository, public since December 28, and the site as of December 22; and Kerala's repository, the first of the states' (below). **On the dataset:** Kerala's, 75 files, 153 MB.
 
 **The scans** stopped on the night of December 26 to 27, when Modal disabled the OCR's workspace:
 
@@ -944,7 +947,7 @@ the README.
 * **Failed:** six of Maharashtra's, with `unknown block`: `ae-2014.ac169`, `ae-2024.ac105`, `ac129`, `ac277`, `ge-2019.ac265`, `ge-2024.ac156`.
 * **PDFs that will not open:** 35 of the 21,351 downloaded (tried with PDFium): Madhya Pradesh's Assembly 2018 (28) and 2023 (3), Punjab's Lok Sabha 2019 (`ac54` to `ac56`), Odisha's Lok Sabha 2004 (`ac135`). To be downloaded again.
 * **No file here:** Himachal Pradesh and Nagaland, any election. Lok Sabha 2014: also Andaman and Nicobar, Arunachal Pradesh, Chandigarh, Lakshadweep, Tripura, West Bengal, and Uttar Pradesh (its votes in §E7.9 are Susewind's).
-  Lok Sabha 2019: also Andaman and Nicobar, Arunachal Pradesh, Delhi, Lakshadweep, Uttar Pradesh. Lok Sabha 2024: also Andaman and Nicobar, Andhra Pradesh, Jharkhand, Jammu and Kashmir.
+  Lok Sabha 2019: also Andaman and Nicobar, Arunachal Pradesh, Delhi, Lakshadweep, Uttar Pradesh. Lok Sabha 2024: also Andaman and Nicobar, Jharkhand, Jammu and Kashmir.
 
 **The site** (`site.openboothdata`, December 28): the checks are made for all 30 states and a preview is in `_preview/` (not in git); the site is published after the states' repositories it links to, when the person says so.
 **Its mark for polling-station lists** (the person's decision): a diamond in an election's box, filled when the list published for that very election is parsed, hollow when it is here and not parsed yet. A list of a nearby date gives no mark: it is on the state's page under its own date, and the reader decides if it is close. Today 3 are filled (Assam 2026, Maharashtra's Assembly 2024, Tamil Nadu's Lok Sabha 2024) and 5 hollow.
@@ -955,7 +958,7 @@ the README.
 (1,642 stations, 1,564 verified), and three scans of 2022 stopped at the price. `PAY=1` is not tried: Modal is off until December 31. `make register`, `crawl` and `download` still work on Maharashtra's lists
 alone (the others have the downloader's columns).
 
-**Tests:** the package's 97 pass (December 28), with `text_run`'s copy of docflow. On the branches `form20-speed`: govdoc 154, docflow 654, unipdf 455; Studio's were not run.
+**Tests:** the package's 98 pass (December 28), with `text_run`'s copy of docflow. On the branches `form20-speed`: govdoc 154, docflow 654, unipdf 455; Studio's were not run.
 
 ## E19. What lives outside this repository
 
@@ -980,6 +983,7 @@ Decided by the person on December 28. The repositories are then: `<state>-form20
 
 **Before each commit** the files to be committed are searched for keys, tokens and passwords; the old commits of the 14 state folders that had any, and of this repository, were searched on December 28: none.
 
-**Next, in this order:** (1) this repository, then Kerala checked in whole, as the trial of the other 34 (approved by the person, December 28); (2) Andhra Pradesh's Lok Sabha 2024, not here yet, by §E16a:
-the first real use of `make fetch` and `make add`; (3) docflow's and unipdf's branches merged by the person and tagged, `doc_tag` raised, this repository tagged `v0.1.0`, and a fresh clone of a state installed (§E6); (4) the other
+**Done on December 28:** this repository public; Kerala checked in whole (977 Forms, 712 CSV files), then compared from outside: a fresh clone is the same commit, and the 75 files on the dataset have the same content as here.
+
+**Next, in this order:** (1) Andhra Pradesh's Lok Sabha 2024 read by OCR, when Modal is back; (2) docflow's and unipdf's branches merged by the person and tagged, `doc_tag` raised, this repository tagged `v0.1.0`, and a fresh clone of a state installed (§E6); (3) the other
 states and the site, each when the person says so. OCR goes on when Modal is back (from December 31).
