@@ -949,7 +949,7 @@ the README.
 * **No file here:** Himachal Pradesh and Nagaland, any election. Lok Sabha 2014: also Andaman and Nicobar, Arunachal Pradesh, Chandigarh, Lakshadweep, Tripura, West Bengal, and Uttar Pradesh (its votes in §E7.9 are Susewind's).
   Lok Sabha 2019: also Andaman and Nicobar, Arunachal Pradesh, Delhi, Lakshadweep, Uttar Pradesh. Lok Sabha 2024: also Andaman and Nicobar, Jharkhand, Jammu and Kashmir.
 
-**The site** (`site.openboothdata`, December 28): the checks are made for all 30 states and and it is published (160 elections read); a preview is made in `_preview/` (not in git) first, and it is published when the person says so.
+**The site** (`site.openboothdata`, December 28): the checks are made for all 30 states and it is published (160 elections read); a preview is made in `_preview/` (not in git) first, and it is published when the person says so.
 **Its mark for polling-station lists** (the person's decision): a diamond in an election's box, filled when the list published for that very election is parsed, hollow when it is here and not parsed yet. A list of a nearby date gives no mark: it is on the state's page under its own date, and the reader decides if it is close. Today 3 are filled (Assam 2026, Maharashtra's Assembly 2024, Tamil Nadu's Lok Sabha 2024) and 5 hollow.
  `checks.py`, `csvs.py` and
 `booths.py` read the Forms through `checks.each`, a new pool every 400 files: `max_tasks_per_child` stopped for good on Maharashtra's 1,682.
