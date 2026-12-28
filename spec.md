@@ -912,7 +912,7 @@ Maharashtra's 57 Assembly Forms of 2014 and 2019 with a scanner's text (760 page
 | – `failed` | 6 |
 
 **The votes, 2014 on** (`csv/index.csv` of the 30 states): 11,557 constituencies and 2,723,568 stations; 8,479 constituencies `pass`, 977 `near`, 1,333 `fail`, 768 `cannot`;
-2,320,914 stations verified. New on December 28: Jammu and Kashmir's Lok Sabha 2014, 71 constituencies and 7,817 stations (66 `pass`, 5 `near`), left out before because `xlrd` was not installed. **On GitHub:** this repository, public since December 28, and the site as of December 22; and the repositories of Kerala and Andhra Pradesh, the first of the states' (below). **On the dataset:** Kerala's (153 MB) and Andhra Pradesh's (about 1.7 GB).
+2,320,914 stations verified. New on December 28: Jammu and Kashmir's Lok Sabha 2014, 71 constituencies and 7,817 stations (66 `pass`, 5 `near`), left out before because `xlrd` was not installed. **On GitHub:** this repository, public since December 28, and the site as of December 28; and the repositories of Kerala and Andhra Pradesh, the first of the states' (below). **On the dataset:** Kerala's (153 MB) and Andhra Pradesh's (about 1.7 GB).
 
 **The scans** stopped on the night of December 26 to 27, when Modal disabled the OCR's workspace:
 
@@ -949,7 +949,7 @@ the README.
 * **No file here:** Himachal Pradesh and Nagaland, any election. Lok Sabha 2014: also Andaman and Nicobar, Arunachal Pradesh, Chandigarh, Lakshadweep, Tripura, West Bengal, and Uttar Pradesh (its votes in §E7.9 are Susewind's).
   Lok Sabha 2019: also Andaman and Nicobar, Arunachal Pradesh, Delhi, Lakshadweep, Uttar Pradesh. Lok Sabha 2024: also Andaman and Nicobar, Jharkhand, Jammu and Kashmir.
 
-**The site** (`site.openboothdata`, December 28): the checks are made for all 30 states and a preview is in `_preview/` (not in git); the site is published after the states' repositories it links to, when the person says so.
+**The site** (`site.openboothdata`, December 28): the checks are made for all 30 states and and it is published (160 elections read); a preview is made in `_preview/` (not in git) first, and it is published when the person says so.
 **Its mark for polling-station lists** (the person's decision): a diamond in an election's box, filled when the list published for that very election is parsed, hollow when it is here and not parsed yet. A list of a nearby date gives no mark: it is on the state's page under its own date, and the reader decides if it is close. Today 3 are filled (Assam 2026, Maharashtra's Assembly 2024, Tamil Nadu's Lok Sabha 2024) and 5 hollow.
  `checks.py`, `csvs.py` and
 `booths.py` read the Forms through `checks.each`, a new pool every 400 files: `max_tasks_per_child` stopped for good on Maharashtra's 1,682.
@@ -958,7 +958,7 @@ the README.
 (1,642 stations, 1,564 verified), and three scans of 2022 stopped at the price. `PAY=1` is not tried: Modal is off until December 31. `make register`, `crawl` and `download` still work on Maharashtra's lists
 alone (the others have the downloader's columns).
 
-**Tests:** the package's 98 pass (December 28), with `text_run`'s copy of docflow. On the branches `form20-speed`: govdoc 154, docflow 654, unipdf 455; Studio's were not run.
+**Tests:** the package's 99 pass (December 28), with `text_run`'s copy of docflow. On the branches `form20-speed`: govdoc 154, docflow 654, unipdf 455; Studio's were not run.
 
 ## E19. What lives outside this repository
 
@@ -987,4 +987,4 @@ Decided by the person on December 28. The repositories are then: `<state>-form20
 **The PDFs of Forms waiting for OCR go to the dataset too** (§E8): Andhra Pradesh's 66, the 25 of Lok Sabha 2024 among them, are there; their GovDoc files follow once they are read.
 
 **Next, in this order:** (1) Andhra Pradesh's Lok Sabha 2024 read by OCR, when Modal is back; (2) docflow's and unipdf's branches merged by the person and tagged, `doc_tag` raised, this repository tagged `v0.1.0`, and a fresh clone of a state installed (§E6); (3) the other
-states and the site, each when the person says so. OCR goes on when Modal is back (from December 31).
+states, each when the person says so. OCR goes on when Modal is back (from December 31).

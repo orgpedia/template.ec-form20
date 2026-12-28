@@ -5,6 +5,7 @@ Rewrites what is between ``<!-- status:start -->`` and ``<!-- status:end -->`` i
 
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter, defaultdict
 
@@ -14,15 +15,24 @@ from ecform20.imp.lib.keys import election_of
 from ecform20.imp.lib.paths import Paths
 
 START, END = "<!-- status:start -->", "<!-- status:end -->"
-COLUMNS = (("sources", "Sources"), ("downloaded", "Downloaded"), ("on_hf", "On the dataset"),
+COLUMNS = (("sources", "Sources"), ("downloaded", "Downloaded"), ("read", "Read"), ("waiting", "Waiting for OCR"), ("on_hf", "On the dataset"),
            ("on_archive", "archive.org"), ("on_wayback", "Wayback"))
 
 
-def table(store: InfoStore, elections) -> str:
+def in_the_flow(root) -> dict[str, str]:
+    """{record key: done, waiting or failed}, from the status records of the flow of Form 20s."""
+    end = ".pdf.status.json"
+    return {p.name[:-len(end)]: json.loads(p.read_text(encoding="utf-8")).get("status", "")
+            for p in (root / "flow" / "form20").glob(f"*/output/*{end}")}
+
+
+def table(store: InfoStore, elections, flow: dict[str, str] | None = None) -> str:
+    flow = flow or {}
     rows: dict[str, Counter] = defaultdict(Counter)
     for key in store.keys():
         rows[election_of(key)].update(
             sources=1, downloaded=int(store.status("downloadinfos", key) == "success"),
+            read=int(flow.get(key) == "done"), waiting=int(flow.get(key) == "waiting"),
             on_hf=int(store.status("hfinfos", key) == "success"),
             on_archive=int(store.status("archiveinfos", key) == "success"),
             on_wayback=int(store.status("waybackinfos", key) == "success"))
@@ -47,6 +57,6 @@ def run(paths: Paths) -> Counter:
     if START not in text or END not in text:
         raise SystemExit(f"README.md has no {START} … {END}")
     new = re.sub(re.escape(START) + r".*?" + re.escape(END),
-                 lambda _: f"{START}\n{table(store, load_elections(paths.config))}\n{END}", text, flags=re.S)
+                 lambda _: f"{START}\n{table(store, load_elections(paths.config), in_the_flow(paths.root))}\n{END}", text, flags=re.S)
     readme.write_text(new, encoding="utf-8")
     return Counter(sources=len(store.keys()))
