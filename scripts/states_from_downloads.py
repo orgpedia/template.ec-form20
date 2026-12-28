@@ -1,4 +1,5 @@
-"""states.yml's entries for every state of data_ec_form20 (the downloads), Maharashtra's kept as it is.
+"""states.yml's entries for every state of data_ec_form20 (the downloads), Maharashtra's kept as it is. Used once, on December 20;
+states.yml has been edited by hand since.
 
     python scripts/states_from_downloads.py ~/orgpedia/data_ec_form20 > /tmp/states.yml
 
@@ -14,17 +15,18 @@ from pathlib import Path
 
 NAMES = {
   "ap": ("Andhra Pradesh", "state"), "ar": ("Arunachal Pradesh", "state"), "as": ("Assam", "state"),
-  "br": ("Bihar", "state"), "cg": ("Chhattisgarh", "state"), "ga": ("Goa", "state"), "guj": ("Gujarat", "state"),
+  "br": ("Bihar", "state"), "cg": ("Chhattisgarh", "state"), "ga": ("Goa", "state"), "gj": ("Gujarat", "state"),
   "hr": ("Haryana", "state"), "hp": ("Himachal Pradesh", "state"), "jh": ("Jharkhand", "state"),
-  "kar": ("Karnataka", "state"), "kl": ("Kerala", "state"), "mp": ("Madhya Pradesh", "state"),
-  "mah": ("Maharashtra", "state"), "mn": ("Manipur", "state"), "ml": ("Meghalaya", "state"),
+  "ka": ("Karnataka", "state"), "kl": ("Kerala", "state"), "mp": ("Madhya Pradesh", "state"),
+  "mh": ("Maharashtra", "state"), "mn": ("Manipur", "state"), "ml": ("Meghalaya", "state"),
   "mz": ("Mizoram", "state"), "nl": ("Nagaland", "state"), "od": ("Odisha", "state"), "pb": ("Punjab", "state"),
   "rj": ("Rajasthan", "state"), "sk": ("Sikkim", "state"), "tn": ("Tamil Nadu", "state"),
-  "tel": ("Telangana", "state"), "tr": ("Tripura", "state"), "up": ("Uttar Pradesh", "state"),
+  "tg": ("Telangana", "state"), "tr": ("Tripura", "state"), "up": ("Uttar Pradesh", "state"),
   "uk": ("Uttarakhand", "state"), "wb": ("West Bengal", "state"), "an": ("Andaman and Nicobar Islands", "ut"),
   "ch": ("Chandigarh", "ut"), "dd": ("Dadra and Nagar Haveli and Daman and Diu", "ut"), "dl": ("Delhi", "ut"),
   "jk": ("Jammu and Kashmir", "ut"), "ld": ("Lakshadweep", "ut"), "py": ("Puducherry", "ut"),
 }
+FOLDER = {"gj": "guj", "ka": "kar", "tg": "tel"}  # the downloads' folders keep the codes of before December 26
 CODE = {"assembly": "ae", "parliament": "ge", "assembly_bye": "ab", "parliament_bye": "gb"}
 
 
@@ -64,11 +66,11 @@ def main() -> None:
   print("# taken only as far as import/).")
   print()
   for code in sorted(NAMES):
-    if code == "mah":
-      print("mah: !include-mah\n")
+    if code == "mh":
+      print("mh: !include-mh\n")
       continue
     name, kind = NAMES[code]
-    data = root / f"{code}form20" / "data"
+    data = root / f"{FOLDER.get(code, code)}form20" / "data"
     es = elections(data) if data.is_dir() else {}
     print(f"{code}:")
     print(f"  name: {name}")

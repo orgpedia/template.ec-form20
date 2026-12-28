@@ -14,6 +14,7 @@ dependencies = [
   "python-dotenv>=1.0",
   "pyyaml>=6.0",
   "requests>=2.32",
+  "xlrd>=2.0",                            # Jammu and Kashmir's spreadsheets of Lok Sabha 2014 (booths.py)
 ]
 
 [project.scripts]

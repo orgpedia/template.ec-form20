@@ -3,7 +3,7 @@
 # its state.yml on every copy and update. Give the template's full path: copier saves it in .copier-answers.yml, and
 # copier update reads it from inside the repo.
 #
-#   copier copy --trust --defaults --data state=<code> ~/orgpedia/template.ec-form20 ~/orgpedia/<code>-form20
+#   copier copy --trust --defaults --data state=<code> ~/orgpedia/ec-form20/template.ec-form20 ~/orgpedia/ec-form20/<code>-form20
 #   make update_from_copier                   (in a state's repo: states.yml's and the template's changes)
 
 _subdirectory: template
@@ -43,7 +43,7 @@ states:
 
 state:
   type: str
-  help: The state's code, two or three lower case letters (mah, kar…); its entry in states.yml
+  help: The state's code, two or three lower case letters (mh, ka…); its entry in states.yml
   validator: >-
     {% if not state | regex_search('^[a-z]{2,3}$') %}two or three lower case letters{% elif state not in states
     %}not in states.yml: add the state there first{% endif %}

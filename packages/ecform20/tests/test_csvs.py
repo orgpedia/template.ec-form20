@@ -24,7 +24,7 @@ def test_headings_name_the_known_and_leave_out_the_empty():
 def test_an_election(tmp_path, monkeypatch):
   monkeypatch.setenv("JOBS", "1")
   monkeypatch.setattr(booths, "settled", lambda forms, off, code, pdfs: [form(), form(unit="ac8", station_rows=[], stations=0)])
-  monkeypatch.setattr(csvs, "ProcessPoolExecutor", Pool)
+  monkeypatch.setattr(csvs, "each", lambda work, files: [form()])
   (tmp_path / "csv" / "ge-2019").mkdir(parents=True)
   (tmp_path / "csv" / "ge-2019" / "xx.ge-2019.ac9.csv").write_text("gone\n")
   line = csvs.election(tmp_path, "xx", "ge-2019", [None], {}, tmp_path / "csv", None)
@@ -38,15 +38,13 @@ def test_an_election(tmp_path, monkeypatch):
   assert len((tmp_path / "csv/ge-2019/summary.csv").read_text().splitlines()) == 3
 
 
-class Pool:
-  def __init__(self, **_):
-    pass
-
-  def __enter__(self):
-    return self
-
-  def __exit__(self, *_):
-    return False
-
-  def map(self, fn, files, chunksize=1):
-    return [form()]
+def test_the_forms_of_2014_that_are_not_pdfs(tmp_path):
+  assert booths.not_pdfs(tmp_path, "jh") is None and booths.not_pdfs(tmp_path, "ka") is None
+  d = tmp_path / "import/html/jh/form20/ge-2014"
+  d.mkdir(parents=True)
+  page = "<table>" + "".join(f"<tr>{''.join(f'<td>{c}</td>' for c in r)}</tr>" for r in
+                             [["Sl", "Station", "A", "B", "Total"], ["1", "1", "10", "5", "15"], ["2", "2", "7", "3", "10"]]) + "</table>"
+  for ac in (10, 2):
+    (d / f"jh.ge-2014.ac{ac}.form20.html").write_text(page)
+  assert booths.not_pdfs(tmp_path, "jh") == d
+  assert [f["unit"] for f in booths.web_pages(d, "jh", {})] == ["ac2", "ac10"]

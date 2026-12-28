@@ -68,10 +68,10 @@ COLUMNS = ("file", "election", "unit", "stations", "stations_ok", "stations_bad"
            "eci_candidates", "name")
 
 # ec-stats' state codes for this dataset's (its by-elections and Lok Sabha files name each constituency's state)
-STATES = {"ap": "anp", "ar": "arp", "as": "asm", "br": "bih", "cg": "chh", "dl": "del", "ga": "goa", "guj": "guj",
-          "hr": "har", "hp": "hip", "jh": "jhk", "jk": "jnk", "kar": "kar", "kl": "ker", "mah": "mah", "ml": "meg",
+STATES = {"ap": "anp", "ar": "arp", "as": "asm", "br": "bih", "cg": "chh", "dl": "del", "ga": "goa", "gj": "guj",
+          "hr": "har", "hp": "hip", "jh": "jhk", "jk": "jnk", "ka": "kar", "kl": "ker", "mh": "mah", "ml": "meg",
           "mn": "man", "mp": "mdp", "mz": "miz", "nl": "nag", "od": "odi", "pb": "pun", "py": "pud", "rj": "raj",
-          "sk": "sik", "tel": "tel", "tn": "tam", "tr": "tri", "uk": "utt", "up": "utp", "wb": "web"}
+          "sk": "sik", "tg": "tel", "tn": "tam", "tr": "tri", "uk": "utt", "up": "utp", "wb": "web"}
 
 TOTAL = re.compile(r"total|कुल|एकूण|एकुण|योग|बेरीज|ಒಟ್ಟು", re.I)
 POSTAL = re.compile(r"postal|ballot|डाक|टपाल|ಅಂಚೆ", re.I)
@@ -671,16 +671,23 @@ def add_parts(parts: list[dict]) -> dict:
   return f
 
 
+def each(work, files: list[Path], at_once: int = 400):
+  """work(file) of each file, in order, side by side (JOBS). The processes are new every `at_once` files, so their memory
+  does not grow; not by max_tasks_per_child, whose pool can stop for good (December 28: Maharashtra's 1,682 Forms)."""
+  for i in range(0, len(files), at_once):
+    with ProcessPoolExecutor(max_workers=int(os.environ.get("JOBS") or os.cpu_count() or 2)) as ex:
+      yield from ex.map(work, files[i:i + at_once], chunksize=4)
+
+
 def read_all(files: list[Path]) -> list[dict]:
   forms = []
-  with ProcessPoolExecutor(max_workers=int(os.environ.get("JOBS", os.cpu_count() or 2)), max_tasks_per_child=50) as ex:
-    for i, f in enumerate(ex.map(_safe, files, chunksize=4), 1):
-      if isinstance(f, str):  # one unreadable file is reported, not the end of the table
-        print(f, file=sys.stderr)
-        continue
-      forms.append(f)
-      if i % 200 == 0:
-        print(f"{i} of {len(files)}", file=sys.stderr)
+  for i, f in enumerate(each(_safe, files), 1):
+    if isinstance(f, str):  # one unreadable file is reported, not the end of the table
+      print(f, file=sys.stderr)
+      continue
+    forms.append(f)
+    if i % 200 == 0:
+      print(f"{i} of {len(files)}", file=sys.stderr)
   return forms
 
 

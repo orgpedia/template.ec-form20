@@ -214,10 +214,10 @@ ga:
     ae-2022: {topic: "Goa Assembly 2022"}
     ge-2024: {topic: "Lok Sabha 2024"}
 
-guj:
+gj:
   name: Gujarat
   kind_of_place: state
-  repository: orgpedia/guj-form20
+  repository: orgpedia/gj-form20
   profile: gujform20-1
   doc_type: guj_form20
   id_prefix: GUJF20_
@@ -337,10 +337,10 @@ jk:
     gb-2017: {topic: "Lok Sabha by-elections 2017"}
     ge-2019: {topic: "Lok Sabha 2019"}
 
-kar:
+ka:
   name: Karnataka
   kind_of_place: state
-  repository: orgpedia/kar-form20
+  repository: orgpedia/ka-form20
   profile: karform20-1
   doc_type: kar_form20
   id_prefix: KARF20_
@@ -404,9 +404,9 @@ ld:
     ge-2019: {topic: "Lok Sabha 2019"}
     ge-2024: {topic: "Lok Sabha 2024"}
 
-mah:
+mh:
   name: Maharashtra
-  repository: orgpedia/mah-form20
+  repository: orgpedia/mh-form20
   profile: mahform20-1
   doc_type: mh_form20
   id_prefix: MHF20_
@@ -415,7 +415,7 @@ mah:
   languages: [mar, eng]
   publisher:
     clients: {ceoelection.maharashtra.gov.in: chrome}   # the site refuses macOS's TLS; the installed Chrome works
-    user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) mah-form20 (Orgpedia; polite)"
+    user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) mh-form20 (Orgpedia; polite)"
   elections:
     ge-2009: {house: lok_sabha, body: Lok Sabha, topic: Lok Sabha 2009, counted_on: "2009-05-16", delimitation: mh_2008,
               constituencies: 288, publisher: ceo, names: [LokSabha2009, LS2009, ls2009, "2009-05"]}
@@ -697,10 +697,10 @@ sk:
     ae-2024: {topic: "Sikkim Assembly 2024"}
     ge-2024: {topic: "Lok Sabha 2024"}
 
-tel:
+tg:
   name: Telangana
   kind_of_place: state
-  repository: orgpedia/tel-form20
+  repository: orgpedia/tg-form20
   profile: telform20-1
   doc_type: tel_form20
   id_prefix: TELF20_

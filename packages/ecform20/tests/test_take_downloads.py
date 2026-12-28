@@ -75,3 +75,21 @@ def test_take_downloads(tmp_path):
   c2 = take_downloads.run(repo, tmp_path / "data_ec_form20/tnform20/data", "copy")
   assert (imp / "pdfs/tn/form20/ae-2021/tn.ae-2021.ac1-b.form20.pdf").exists()
   assert (imp / "logs/take_downloads_stale.txt").read_text() == "tn.ae-2021.ac1-2.form20\n"
+
+
+def test_again_another_day(tmp_path, monkeypatch):
+  """A source that did not change keeps its time (pdfinfo goes by it), its hash added; no year known: its first date stays."""
+  repo, d = tmp_path / "tn-form20", data(tmp_path)
+  (repo / "import/config").mkdir(parents=True)
+  (repo / "state.yml").write_text(STATE)
+  m = d / "manifest.csv"
+  m.write_text(m.read_text().replace("assembly_bye,2019,", "assembly_bye,,").replace("assembly_bye/2019/", "assembly_bye/unknown/"))
+  (d / "form20/assembly_bye/2019").rename(d / "form20/assembly_bye/unknown")
+  monkeypatch.setattr(take_downloads, "now_utc", lambda: "2026-12-20T10:00:00Z")
+  take_downloads.run(repo, d, "copy")
+  monkeypatch.setattr(take_downloads, "now_utc", lambda: "2026-12-28T10:00:00Z")
+  take_downloads.run(repo, d, "copy", hash_=True)
+  infos = repo / "import/infos/tn/form20"
+  r = json.loads((infos / "ae-2021/downloadinfos.jsonl").read_text().splitlines()[0])
+  assert r["updated_at_utc"] == "2026-12-20T10:00:00Z" and r["sha1"]
+  assert json.loads((infos / "ab-unknown/urlinfos.jsonl").read_text())["record_date"] == "2026-12-20"

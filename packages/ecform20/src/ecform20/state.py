@@ -2,7 +2,7 @@
 
 Every path and key of the code is made here, so no other module joins a state, an election or a key by hand.
 
-  record key   <state>.<election>.<unit>.<form>           mah.ge-2024.ac210.form20, mah.ae-2024.ac210.pslist
+  record key   <state>.<election>.<unit>.<form>           mh.ge-2024.ac210.form20, mh.ae-2024.ac210.pslist
   form         the domain below the state: form20 (the Form 20s), pslists (the lists of polling stations; a key's
                last part pslist, one list a key)
   election     ge-<YYYY> (Lok Sabha), ae-<YYYY> (Assembly), be-<YYYY> (a by-election), mc-<body>-<YYYY> (municipal)
@@ -41,7 +41,7 @@ KINDS = ("pdfs", "xlsx", "xls", "csv", "html")
 
 
 def kind_of(ext_or_name: str) -> str:
-  """'pdf' → 'pdfs', 'en.xlsx' → 'xlsx', 'mah.ae-2024.ac1.form20.pdf' → 'pdfs'."""
+  """'pdf' → 'pdfs', 'en.xlsx' → 'xlsx', 'mh.ae-2024.ac1.form20.pdf' → 'pdfs'."""
   ext = ext_or_name.rsplit(".", 1)[-1].lower()
   return KIND_OF_EXT.get(ext, ext)
 # <state>.<election>.<unit>.<form>; the unit ac<n>, ac<n>-<m>, ac<n>-2, ac<n>-v1, w<n>, w<n><letter>
@@ -119,7 +119,7 @@ def new_election(old: str) -> str:
 
 
 def new_key(old: str) -> str:
-  """'mah.ls2024.ac216.form20' → 'mah.ge-2024.ac216.form20'."""
+  """'mh.ls2024.ac216.form20' → 'mh.ge-2024.ac216.form20'."""
   parts = old.split(".")
   if len(parts) != 4 or parts[3] != "form20":
     raise ValueError(f"{old!r} is not <state>.<election>.<unit>.form20")
@@ -239,7 +239,7 @@ class State:
     return f"{self.sources_rel(form_of(key), kind_of(member))}/{election_of(key)}/{member}"
 
   def sources_rel(self, form: str = "form20", kind: str = "pdfs") -> str:
-    """<kind>/<state>/<form> (pdfs/mah/form20, xlsx/mah/pslists): a domain's sources of one kind, a zip an election,
+    """<kind>/<state>/<form> (pdfs/mh/form20, xlsx/mh/pslists): a domain's sources of one kind, a zip an election,
     with its files list and index."""
     return f"{kind}/{self.code}/{form}"
 

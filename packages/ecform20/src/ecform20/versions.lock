@@ -1,0 +1,5 @@
+# task	version	source file	hash of the source file (docflow versions --update; Pipeline §P16)
+f20_check	3	tasks.py	5c1556f5ea4c4326
+f20_lines	1	lines.py	c748f780190618a9
+f20_page_kind	1	tasks.py	5c1556f5ea4c4326
+f20_scan_tables	6	scan.py	3bacd427cd019193

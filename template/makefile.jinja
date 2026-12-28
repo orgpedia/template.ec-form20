@@ -30,7 +30,7 @@ TASK ?= form20/build_doc_
 tasks :=
 {%- endif %}
 
-.PHONY: csv help install dev upgrade update_from_copier list_all pull_hf import flow ocr explain export push_hf \
+.PHONY: fetch add csv help install dev upgrade update_from_copier list_all pull_hf import flow ocr explain export push_hf \
         clean_images report sample review issues validate check status
 
 help: import_help
@@ -39,6 +39,9 @@ help: import_help
 	$(info   install       the environment (uv sync): the code at the commits uv.lock records)
 	$(info   dev           the local checkouts (../doc, ../template.ec-form20) over the pinned code; make install undoes it)
 	$(info   update_from_copier  the template's files and states.yml's settings (copier update); commit first)
+	$(info   fetch         NAME=<name>: import/fetch/<name>/fetch.py, the files behind a link (import/fetch/README.md))
+	$(info   add           FROM=import/fetch/<name>: its new files taken in, the text PDFs read, the CSVs made, the checks;)
+	$(info                 the scans' price [PAY=1 sends them to IndicOCR, MAX_COST=8 dollars at most; JOBS=])
 	$(info   list_all      import/pdfs.txt: every Form of the state on the dataset [KIND=digital|scan|scan+ocr|mixed SINCE=2014 ELECTION=])
 	$(info   pull_hf       what import/pdfs.txt lists, into LFS/ (range requests or whole zips), the tasks' GovDoc files and)
 	$(info                 the paid answers [PDFS_FROM=<folder> PDFS_COPY=1 PDFS_FETCH=1])
@@ -48,7 +51,8 @@ help: import_help
 	$(info   explain       what make flow would run, per step)
 	$(info   export        the GovDoc files moved to export/ and linked; the status records; the issues)
 	$(info   csv           the votes as CSV files, csv/, a constituency a file: committed in git [ELECTION= FORCE=1])
-	$(info   push_hf       the sources, GovDoc files and paid answers into LFS/'s zips, then uploaded; then git commit)
+	$(info   push_hf       the sources read, GovDoc files and paid answers into LFS/'s zips, then uploaded; then git commit)
+	$(info                 [ALL=1: also the sources no flow has read])
 	$(info   clean_images  the strip images sent to IndicOCR and the Modal workspace, after push_hf and git commit)
 	$(info   report        the Forms' arithmetic by election (flow/form20/build_doc_/review/f20_rows.md))
 	$(info   sample        review lists for Studio; review: Studio on the Forms [DOCS=review/sample.docs])
@@ -77,6 +81,17 @@ update_from_copier:
 	copier update --trust --defaults
 	uv sync
 
+# New data, in two steps (spec.md §E16a). They use the runner's environment (text_run/) where it is, else this repository's own
+runner := $(firstword $(wildcard $(abspath ../text_run/.venv/bin) $(abspath ../ec-form20/text_run/.venv/bin)))
+here := $(if $(runner),env PATH="$(runner):$(PATH)",$(run))
+fetch:
+	@test -f "import/fetch/$(NAME)/fetch.py" || { echo "fetch: NAME=<name>, a folder of import/fetch/ with a fetch.py (import/fetch/README.md)"; exit 1; }
+	@$(here) python import/fetch/$(NAME)/fetch.py
+
+add:
+	@test -f "$(FROM)/manifest.csv" || { echo "add: FROM=import/fetch/<name>, with its manifest.csv (import/fetch/README.md)"; exit 1; }
+	@$(here) ecform20 add $(FROM) $(if $(PAY),--pay) $(if $(MAX_COST),--max-cost $(MAX_COST)) $(if $(filter-out 1,$(JOBS)),--jobs $(JOBS))
+
 list_all:
 	@test -n "$(SKIP_PULL)" || $(ecform20) pull --index-only
 	@test -n "$(SKIP_PULL)" || $(ecform20) hfinfo
@@ -103,7 +118,7 @@ csv:
 push_hf:
 	@test -n "$(HF_TOKEN)" || { echo "push_hf: HF_TOKEN is not set (.env)"; exit 1; }
 	$(MAKE) --no-print-directory pack_crawl
-	$(ecform20) push
+	$(ecform20) push $(if $(ALL),--all)
 	test ! -d $(LFS)/pdfs/$(state) || $(hf_put) $(LFS)/pdfs/$(state) pdfs/$(state) --commit-message "$(state): sources (pdfs)"
 	@for k in xlsx xls csv html; do test ! -d $(LFS)/$$k/$(state) || $(hf_put) $(LFS)/$$k/$(state) $$k/$(state) \
 	  --commit-message "$(state): sources ($$k)" || exit 1; done

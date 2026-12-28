@@ -168,3 +168,9 @@ def test_nota_between_the_candidates_and_the_total():
   got = total_apart(rows(*st))
   assert got[0].texts == ["1", "81", "40", "7", "128", "4", "0", "128"]
   assert layout_of(got)[8][:2] == (1, 4)
+
+
+def test_each_is_in_order_and_over_several_pools(monkeypatch):
+  monkeypatch.setenv("JOBS", "2")
+  from ecform20 import checks
+  assert list(checks.each(abs, list(range(-7, 0)), at_once=3)) == [7, 6, 5, 4, 3, 2, 1]

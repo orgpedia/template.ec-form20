@@ -8,8 +8,8 @@ export
 endif
 
 pkg := packages/ecform20
-# make trial STATE=mah: the template rendered into trial/<state>-form20 from the working tree (uncommitted changes too)
-STATE ?= mah
+# make trial STATE=mh: the template rendered into trial/<state>-form20 from the working tree (uncommitted changes too)
+STATE ?= mh
 
 .PHONY: help test trial
 

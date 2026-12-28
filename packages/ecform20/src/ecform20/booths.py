@@ -2,11 +2,11 @@
 Election Commission's figures (checks.py), with the station's place on the map.
 
   votes from     build_doc_'s GovDoc files (<state>-form20), Jharkhand's web pages and Jammu & Kashmir's spreadsheets
-                 (data_ec_form20), and Uttar Pradesh from Raphael Susewind's india-religion-politics (uploksabha2014.csv)
+                 (their import/html and import/xls), and Uttar Pradesh from Raphael Susewind's india-religion-politics (uploksabha2014.csv)
   places from    Raphael Susewind's mapping-indias-elections (2014), the *.boothraw layers: the Election Commission's
                  own points, by state, assembly constituency and booth number
 
-    python -m ecform20.booths --out ls2014 [--states kar jh] [--root ec-form20] [--places mapping-indias-elections]
+    python -m ecform20.booths --out ls2014 [--states ka jh] [--root ec-form20] [--places mapping-indias-elections]
 
 Written, a file a state: stations/<state>.csv.gz (a line a station: its numbers as printed, the booth number matched,
 its place and name, its valid votes) and votes/<state>.csv.gz (a line a station and candidate); summary.tsv, a line a
@@ -23,7 +23,6 @@ import re
 import struct
 import sys
 from collections import Counter, defaultdict
-from concurrent.futures import ProcessPoolExecutor
 from difflib import SequenceMatcher
 from html.parser import HTMLParser
 from pathlib import Path
@@ -33,17 +32,17 @@ from govdoc import GovFile
 from govdoc.util.io import read_json
 
 from ecform20.arith import DEVA, num
-from ecform20.checks import Row, checked, figures, numbering, official, read_form, serial, split
+from ecform20.checks import Row, checked, each, figures, numbering, official, read_form, serial, split
 
 ELECTION = "ge-2014"
 PLACES = {"an": "andamannicobarislands", "ap": "andhrapradesh", "ar": "arunachalpradesh", "as": "assam", "br": "bihar",
-          "cg": "chhattisgarh", "ch": "chandigarh", "dl": "delhi", "ga": "goa", "guj": "gujarat", "hp": "himachalpradesh",
-          "hr": "haryana", "jh": "jharkhand", "jk": "jammukashmir", "kar": "karnataka", "kl": "kerala",
-          "ld": "lakshadweep", "mah": "maharashtra", "ml": "meghalaya", "mn": "manipur", "mp": "madhyapradesh",
+          "cg": "chhattisgarh", "ch": "chandigarh", "dl": "delhi", "ga": "goa", "gj": "gujarat", "hp": "himachalpradesh",
+          "hr": "haryana", "jh": "jharkhand", "jk": "jammukashmir", "ka": "karnataka", "kl": "kerala",
+          "ld": "lakshadweep", "mh": "maharashtra", "ml": "meghalaya", "mn": "manipur", "mp": "madhyapradesh",
           "mz": "mizoram", "nl": "nagaland", "od": "orissa", "pb": "punjab", "py": "puducherry", "rj": "rajasthan",
-          "sk": "sikkim", "tel": "andhrapradesh", "tn": "tamilnadu", "tr": "tripura", "uk": "uttarakhand",
+          "sk": "sikkim", "tg": "andhrapradesh", "tn": "tamilnadu", "tr": "tripura", "uk": "uttarakhand",
           "up": "uttarpradesh", "wb": "westbengal"}
-STATS = {"tel": "ap"}  # in 2014 Telangana's constituencies were Andhra Pradesh's
+STATS = {"tg": "ap"}  # in 2014 Telangana's constituencies were Andhra Pradesh's
 
 
 # ------------------------------------------------------------------------------------------- the places
@@ -243,12 +242,21 @@ def by_columns(f: dict, grid: list[list[str]], off: dict | None) -> dict:
   return g
 
 
+def not_pdfs(root: Path, state: str) -> Path | None:
+  """Lok Sabha 2014's Forms that are not PDFs: Jharkhand's web pages, Jammu and Kashmir's spreadsheets, in import/."""
+  kind = {"jh": "html", "jk": "xls"}.get(state)
+  folder = root / "import" / kind / state / "form20" / ELECTION if kind else None
+  return folder if folder and folder.is_dir() else None
+
+
 def web_pages(folder: Path, state: str, off: dict) -> list[dict]:
+  """A page a constituency, <state>.ge-2014.ac<n>.form20.html."""
   out = []
-  for p in sorted(folder.glob("AC*.html")):
+  pages = {int(m.group(1)): p for p in folder.glob("*.html") if (m := re.search(r"\.ac(\d+)\.form20\.html$", p.name))}
+  for ac, p in sorted(pages.items()):
     t = _Table()
     t.feed(p.read_bytes().decode("utf-8", "replace"))
-    unit = f"ac{int(p.name[2:5])}"
+    unit = f"ac{ac}"
     f = from_grid(f"{state}.{ELECTION}.{unit}.form20", t.rows)
     out.append(f if f["candidates"] else by_columns(f, t.rows, off.get((ELECTION, unit))))
   return out
@@ -445,17 +453,16 @@ def build(state: str, a) -> list[dict]:
   root, out = Path(a.root), Path(a.out)
   files = sorted((root / f"{state}-form20/flow/form20/build_doc_/output").glob(f"{state}.{ELECTION}.*.govdoc.json.zst"))
   off = {k: v for k, v in official(Path(a.stats), STATS.get(state, state)).items() if k[0] == ELECTION}
-  old = Path(a.old) / f"{state}form20/data/form20/parliament/2014"
+  old = not_pdfs(root / f"{state}-form20", state)
   source = "form20"
-  if state == "jh":
+  if state == "jh" and old:
     forms, source = web_pages(old, state, off), "ceo web page"
-  elif state == "jk":
+  elif state == "jk" and old:
     forms, source = spreadsheets(old, state), "ceo spreadsheet"
   elif state == "up" and a.up:
     (forms, off), source = susewind(Path(a.up), state, off), "susewind"
   else:
-    with ProcessPoolExecutor(max_workers=int(os.environ.get("JOBS", os.cpu_count() or 2)), max_tasks_per_child=50) as ex:
-      forms = [f for f in ex.map(_read, files, chunksize=4) if isinstance(f, dict) or print(f, file=sys.stderr)]
+    forms = [f for f in each(_read, files) if isinstance(f, dict) or print(f, file=sys.stderr)]
   if not forms:
     return []
   forms = settled(forms, off, ELECTION, root / f"{state}-form20/import/pdfs/{state}/form20/{ELECTION}")
@@ -505,7 +512,6 @@ def main(argv: list[str] | None = None) -> int:
   ap.add_argument("--out", default="ls2014")
   ap.add_argument("--stats", default=str(here.parent / "ec-stats/export/elections"))
   ap.add_argument("--places", default=str(here.parent / "raphael-data/mapping-indias-elections"))
-  ap.add_argument("--old", default=str(here.parent / "data_ec_form20"))
   ap.add_argument("--up", default="", help="uploksabha2014.csv")
   ap.add_argument("--states", nargs="*")
   a = ap.parse_args(sys.argv[1:] if argv is None else argv)

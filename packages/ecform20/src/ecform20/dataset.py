@@ -129,12 +129,33 @@ def forms(st: State) -> list[tuple[str, str]]:
   return [(k, f) for f in FORMS for k in KINDS if (st.imported / st.sources_rel(f, k)).is_dir()]
 
 
-def pack_pdfs(st: State, form: str = "form20", kind: str = "pdfs") -> tuple[int, int]:
-  """import/<kind>/<state>/<form>/<election>/<key>.<ext> into LFS/'s zips, then the files list and the index."""
+def recorded(st: State) -> set[str]:
+  """The keys of the sources a flow of this repository has taken in: those with a status record."""
+  return {key_of(p.name[:-len(".status.json")]) for p in (st.root / "flow").glob("*/*/output/*.status.json")}
+
+
+def sources(st: State, form: str = "form20", kind: str = "pdfs", every: bool = False) -> tuple[dict[str, Path], int]:
+  """({member: path}, how many are held back): what of import/<kind>/<state>/<form>/ goes to the dataset. Only what a
+  flow has taken in, and what is in the zips already (spec.md §E8); a repository with no status record yet, or
+  `every`: all of it."""
   src = st.imported / st.sources_rel(form, kind)
   files = {p.name: p for p in sorted(src.glob("*/*")) if p.is_file() and not p.name.endswith(".part")
            and p.name != ".DS_Store"} if src.exists() else {}
+  known = set() if every else recorded(st)
+  if not known:
+    return files, 0
+  packed = {n for zp in (st.lfs / st.sources_rel(form, kind)).glob("*.zip") for n in crcs(zp)}
+  kept = {n: p for n, p in files.items() if n in packed or key_of(n) in known}
+  return kept, len(files) - len(kept)
+
+
+def pack_pdfs(st: State, form: str = "form20", kind: str = "pdfs", every: bool = False) -> tuple[int, int]:
+  """import/<kind>/<state>/<form>/<election>/<key>.<ext> into LFS/'s zips (`sources` says which), then the files list
+  and the index."""
+  files, _ = sources(st, form, kind, every)
   out = st.lfs / st.sources_rel(form, kind)
+  if not files and not out.exists():
+    return 0, 0
   out.mkdir(parents=True, exist_ok=True)
   w, n = pack_by_election(files, out)
   files_list(out, st.lfs / st.files_rel(form, kind))

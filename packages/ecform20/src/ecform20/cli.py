@@ -8,7 +8,10 @@
   jobs       build_doc_ in several docflow runs side by side               make flow JOBS=4
   report     the arithmetic by election                                    make report
   csv        the votes as CSV files, csv/                                 make csv
+  add        a fetch's new files taken in, read and checked               make add FROM=import/fetch/<name>
+  layout     the repository made ready for check-in                       make export, scripts/checkin.sh
   sample     review lists for Studio                                       make sample
+  unread     the Forms no flow has read yet, as the run scripts' lists    scripts/run/lists.sh
   migrate    mahform20_old moved into mah-form20, once (spec §E11)
   relayout   a repository made before December 20 moved to the form20/pslists layout, once
   crawl, register, download, pdfinfo, hfinfo, pack_crawl, push_archive, archive_metadata, push_wayback, check,
@@ -21,7 +24,7 @@ import importlib
 import sys
 
 COMMANDS = {"list": "listing", "pull": "pull", "import": "importer", "push": "push", "files": "files",
-            "jobs": "jobs", "report": "report", "csv": "csvs", "sample": "sample", "migrate": "migrate", "relayout": "relayout"}
+            "jobs": "jobs", "report": "report", "csv": "csvs", "sample": "sample", "layout": "layout", "add": "add", "unread": "unread", "migrate": "migrate", "relayout": "relayout"}
 
 
 def main(argv: list[str] | None = None) -> int:

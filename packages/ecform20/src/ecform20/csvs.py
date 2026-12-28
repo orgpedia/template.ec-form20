@@ -28,11 +28,10 @@ import os
 import re
 import sys
 from collections import Counter, defaultdict
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from ecform20 import booths
-from ecform20.checks import SINCE, official, year_of
+from ecform20.checks import SINCE, each, official, year_of
 from ecform20.state import find_root
 
 GOVDOC = ".pdf.govdoc.json.zst"
@@ -50,7 +49,7 @@ def stats_folder(root: Path, given: str | None) -> Path:
 
 def figures_of(stats: Path, state: str) -> dict:
   off = official(stats, state)
-  if state == "tel":  # in 2014 Telangana's constituencies were Andhra Pradesh's
+  if state == "tg":  # in 2014 Telangana's constituencies were Andhra Pradesh's
     off.update({k: v for k, v in official(stats, "ap").items() if k[0].endswith("-2014")})
   return off
 
@@ -87,13 +86,12 @@ def election(root: Path, state: str, code: str, files: list[Path], off: dict, ou
   elif state == "jk" and code == booths.ELECTION and old:
     forms, source = booths.spreadsheets(old, state), "ceo spreadsheet"
   else:
-    with ProcessPoolExecutor(max_workers=int(os.environ.get("JOBS") or os.cpu_count() or 2), max_tasks_per_child=50) as ex:
-      forms = []
-      for f in ex.map(booths._read, files, chunksize=4):
-        if isinstance(f, dict):
-          forms.append(f)
-        else:
-          print(f"  not read: {f}", file=sys.stderr)
+    forms = []
+    for f in each(booths._read, files):
+      if isinstance(f, dict):
+        forms.append(f)
+      else:
+        print(f"  not read: {f}", file=sys.stderr)
   rounds = [f for f in forms if f["by_round"]]
   forms = booths.settled(forms, off, code, root / "import" / "pdfs" / state / "form20" / code) if forms else []
   urls = {}
@@ -150,7 +148,6 @@ def main(argv: list[str] | None = None) -> int:
   ap = argparse.ArgumentParser(prog="ecform20 csv", description="the votes as CSV files, csv/")
   ap.add_argument("elections", nargs="*", help=f"these only (default: every one from {SINCE} on with a Form read)")
   ap.add_argument("--stats", help="ec-stats' export/elections (default: $EC_STATS, or ec-stats/ in a folder above)")
-  ap.add_argument("--downloads", help="data_ec_form20, for Jharkhand's web pages and Jammu and Kashmir's spreadsheets of 2014")
   ap.add_argument("--force", action="store_true", help="make every election again")
   a = ap.parse_args(sys.argv[1:] if argv is None else argv)
   root = find_root()
@@ -159,15 +156,14 @@ def main(argv: list[str] | None = None) -> int:
   out, outputs = root / "csv", root / "flow" / "form20" / "build_doc_" / "output"
   by: dict[str, list[Path]] = defaultdict(list)
   for p in sorted(outputs.glob(f"*{GOVDOC}")):
-    if year_of(p.name) < SINCE:
+    if year_of(p.name) < SINCE and p.name.split(".")[1] not in a.elections:  # an older one only when it is named
       continue
     st = p.with_name(p.name.removesuffix(".govdoc.json.zst") + ".status.json")
     if st.exists() and json.loads(st.read_text(encoding="utf-8")).get("status") != "done":
       continue
     by[p.name.split(".")[1]].append(p)
-  old = Path(a.downloads) if a.downloads else next((p / "data_ec_form20" for p in root.parents if (p / "data_ec_form20").is_dir()), None)
-  old = old / f"{state}form20/data/form20/parliament/2014" if old else None
-  if state in ("jh", "jk") and old and old.is_dir():
+  old = booths.not_pdfs(root, state)
+  if old:
     by.setdefault(booths.ELECTION, [])
   want = a.elections or sorted(by)
   index = {}
@@ -194,7 +190,38 @@ def main(argv: list[str] | None = None) -> int:
           f"{line.get('stations_verified', 0):,} verified", flush=True)
   if index:
     write_readme(out, state, index)
+    write_table(root / "README.md", index)
   return 0
+
+
+START, END = "<!-- csv:start -->", "<!-- csv:end -->"
+
+
+def write_table(path: Path, index: dict) -> None:
+  """The repository's README: what csv/ has, an election a line, between its two marks (put before ## Status the first time)."""
+  if not path.exists():
+    return
+  names = {"ge": "Lok Sabha", "ae": "Assembly", "gb": "Lok Sabha by-elections", "ab": "Assembly by-elections"}
+  rows = "\n".join(f"| [{names.get(e[:2], e[:2])} {e[3:]}](csv/{e}/summary.csv) | {int(r.get('constituencies') or 0):,} | {int(r.get('stations') or 0):,} "
+                   f"| {int(r.get('stations_verified') or 0):,} |" for e, r in sorted(index.items(), key=lambda x: (x[0][3:], x[0])))
+  text = f"""{START}
+## The votes, as CSV
+
+`csv/<election>/` has a file a constituency: a line a polling station, a column a candidate. Every line says whether the constituency's
+votes agree with the Election Commission's (`check`: `pass`, `near` within 1%, `fail`, `cannot`). [csv/README.md](csv/README.md) has the columns.
+
+| Election | Constituencies | Polling stations | Verified (pass or near) |
+|---|---:|---:|---:|
+{rows}
+
+{END}"""
+  s = path.read_text(encoding="utf-8")
+  if START in s and END in s:
+    n = s[:s.index(START)] + text + s[s.index(END) + len(END):]
+  else:
+    n = s.replace("## Status", text + "\n\n## Status", 1) if "## Status" in s else s.rstrip("\n") + "\n\n" + text + "\n"
+  if n != s:
+    path.write_text(n, encoding="utf-8")
 
 
 def write_readme(out: Path, state: str, index: dict) -> None:

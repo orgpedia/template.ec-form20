@@ -29,6 +29,7 @@ already in place with the same size is left. The CSVs of a list with PDFs were r
 
 from __future__ import annotations
 
+import copy
 import csv
 import io
 import os
@@ -119,6 +120,7 @@ class Take:
     self.ts = now_utc()
     self.rel_base = self.data.parent.parent  # data_ec_form20/
     self.made: set[str] = set()
+    self.fetched: set[str] = set()  # the keys make add took in (ecform20/add.py): not this program's, left as they are
     self.stale: list[str] = []
 
   def given(self, form: str) -> dict:
@@ -152,6 +154,16 @@ class Take:
       info["sha1"] = sha1_b32_file(src)
     return info
 
+  def keep_time(self, store: InfoStore, dl: dict, before: dict) -> dict:
+    """The row, with the time it had when only a hash is new: a source that did not change is not measured again
+    (pdfinfo goes by this time), and a run again changes nothing in git."""
+    def same(r: dict) -> dict:
+      return {**{k: v for k, v in r.items() if k not in ("updated_at_utc", "sha1", "files")},
+              "files": [{k: v for k, v in f.items() if k != "sha1"} for f in r.get("files") or []]}
+    if before.get("updated_at_utc") and same(dl) == same(before):
+      dl["updated_at_utc"] = before["updated_at_utc"]
+    return dl
+
   # ---------------------------------------------------------------------------------------------- the Form 20s
   def form20(self) -> None:
     m = self.data / "manifest.csv"
@@ -169,6 +181,7 @@ class Take:
       by_part[part_of_election(r.get("election") or "", year)].append(r)
     paths = self.paths("form20")
     store = InfoStore(paths).load(kinds=("urlinfos", "downloadinfos"))
+    self.fetched = {k for k in store.keys() if str(store.row("downloadinfos", k).get("from_folder") or "").startswith("import/fetch/")}
     by_hand: list[str] = []
     given = self.given("form20")["by_url"]
     for part, prs in sorted(by_part.items()):
@@ -200,17 +213,20 @@ class Take:
                                                  "source_name", "link_text") if r.get(k)}
         old = store.get("urlinfos", key) or {}
         seen = old.get("first_seen_utc") or (utc(src.stat().st_mtime) if src.is_file() else self.ts)
-        store.put("urlinfos", {**old, "record_key": key, "record_date": self.record_date(part, self.ts[:10]),
+        store.put("urlinfos", {**old, "record_key": key,
+                               # no year known: the day it was first taken in, kept from then on
+                               "record_date": self.record_date(part, old.get("record_date") or self.ts[:10]),
                                "source_url": r.get("url") or "", "first_seen_utc": seen,
                                "last_seen_utc": old.get("last_seen_utc") or seen, "listed": True, "version_of": None,
                                "election": part, "source_page": r.get("page") or "", **fields})
         dl = store.row("downloadinfos", key)
+        before = copy.deepcopy(dl)
         ok = (r.get("status") in ("exists", "downloaded")) and src.is_file()
         if not ok:
           dl.update(status="failed" if r.get("status") != "skipped" else "not_attempted",
                     error=(r.get("error") or r.get("status") or "not on disk")[:300], attempts=1,
                     url_fetched=r.get("url") or "", updated_at_utc=self.ts)
-          store.put("downloadinfos", dl)
+          store.put("downloadinfos", self.keep_time(store, dl, before))
           self.c["Form 20s the site did not give"] += 1
           continue
         ext = sniff(src, src.suffix.lstrip(".").lower() or "pdf")
@@ -219,11 +235,12 @@ class Take:
                   size=info["size"], downloaded_at_utc=info["downloaded_at_utc"], url_fetched=r.get("url") or "",
                   http_status=None, pdf_check="unchecked", from_folder=info["from_folder"],
                   next_attempt_after_utc=None, updated_at_utc=self.ts, **({"sha1": info["sha1"]} if "sha1" in info else {}))
-        store.put("downloadinfos", dl)
+        store.put("downloadinfos", self.keep_time(store, dl, before))
         self.c["Form 20s"] += 1
       self.write_manifest("form20", part, out_rows)
     self.c["infos files written (form20)"] += store.save()
-    self.stale += [k for k in store.keys() if k not in self.made]
+    self.stale += [k for k in store.keys() if k not in self.made | self.fetched]
+    by_hand += [f"  {url!r}: {k}" for url, k in given.items() if k in self.fetched - self.made]
     self.write_record_keys("form20", by_hand)
 
   # -------------------------------------------------------------------------------- the lists of polling stations
@@ -239,6 +256,7 @@ class Take:
         lists[when] = (top.name, when.name)
     paths = self.paths("pslists")
     store = InfoStore(paths).load(kinds=("urlinfos", "downloadinfos"))
+    self.fetched = {k for k in store.keys() if str(store.row("downloadinfos", k).get("from_folder") or "").startswith("import/fetch/")}
     by_hand: list[str] = []
     given = self.given("pslists")["named"]
     for folder, (top, when) in sorted(lists.items()):
@@ -299,6 +317,7 @@ class Take:
                                  "election": part, "source_page": r.get("source_page") or page, "list_title": title,
                                  **{k: r[k] for k in ("district_no", "district", "ac_no", "ac_name") if r.get(k)}})
           dl = store.row("downloadinfos", key)
+          before = copy.deepcopy(dl)
           info = self.put_file(store, key, p, ext, {"made_from": made} if made else {})
           files_ = [f for f in (dl.get("files") or []) if f.get("name") != info["name"]] + [info]
           first = next((f for f in files_ if f["kind"] != "csv"), files_[0])
@@ -308,14 +327,14 @@ class Take:
                     pdf_check="unchecked", from_folder=first["from_folder"], files=files_,
                     next_attempt_after_utc=None, updated_at_utc=self.ts,
                     **({"sha1": first["sha1"]} if "sha1" in first else {}))
-          store.put("downloadinfos", dl)
+          store.put("downloadinfos", self.keep_time(store, dl, before))
           out_rows.append({"record_key": key, "file": str(p.relative_to(self.data)), "made_from": made, **r})
           self.made.add(key)
           self.c["list files"] += 1
       self.write_manifest("pslists", part, out_rows)
       self.c["lists"] += 1
     self.c["infos files written (pslists)"] += store.save()
-    self.stale += [k for k in store.keys() if k not in self.made]
+    self.stale += [k for k in store.keys() if k not in self.made | self.fetched]
     self.write_record_keys("pslists", by_hand, lists=True)
 
   # ------------------------------------------------------------------------------------------------- the config
@@ -324,6 +343,9 @@ class Take:
       return
     out = self.st.imported / "config" / form / "manifests" / f"{part}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists() and self.fetched:  # the lines of the files make add took in stay
+      with out.open(newline="", encoding="utf-8") as fh:
+        rows = rows + [r for r in csv.DictReader(fh) if r.get("record_key") in self.fetched - self.made]
     cols: list[str] = []
     for r in rows:
       cols += [k for k in r if k not in cols]

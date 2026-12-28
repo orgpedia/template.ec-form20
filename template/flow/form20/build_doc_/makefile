@@ -63,8 +63,10 @@ issues: logs
 report: logs
 	$(run) ecform20 report .
 
+# then the records without this machine's paths, and the waiting Forms' links kept out of git (ecform20 layout)
 export:
 	$(docflow) export $(flow)
+	$(run) ecform20 layout --records
 
 # the samples (src/expected/<name>.yml) against their exports
 expect:
